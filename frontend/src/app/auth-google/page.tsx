@@ -12,6 +12,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { AuthShell } from '@/components/AuthShell';
 import { Button } from '@/components/shared/Button';
 import { destinationForRole } from '@/lib/roleDestination';
+import { VERIFY_PHONE_PATH } from '@/lib/authSession';
 import {
   asGoogleFailure,
   consumeGoogleFlow,
@@ -80,6 +81,12 @@ export default function AuthGooglePage() {
     void signInWithGoogleCode(code).then((result) => {
       if (!result.ok) {
         fail(FAILURE_FROM_EXCHANGE[result.reason] ?? 'failed');
+        return;
+      }
+      // Google ne prouve pas de numéro : un compte qui n'en a pas confirmé
+      // passe d'abord par /verify-phone, qui le renvoie ensuite vers son espace.
+      if (!result.phoneVerified) {
+        router.replace(VERIFY_PHONE_PATH);
         return;
       }
       const destination = result.deletionPending ? '/compte' : destinationForRole(result.role, getIncompleteStep());

@@ -1,4 +1,4 @@
-import { recoverFromUnauthorized } from '@/lib/authSession';
+import { recoverFromUnauthorized, requirePhoneVerification } from '@/lib/authSession';
 
 // Client HTTP minimal vers l'API Laravel. Volontairement réduit à ce dont
 // l'authentification et l'extraction de documents ont besoin. Les écrans ne
@@ -85,6 +85,7 @@ async function request<T>(method: Method, path: string, body?: unknown, token?: 
   if (!response.ok) {
     const message = typeof payload.message === 'string' ? payload.message : `HTTP ${response.status}`;
     if (response.status === 401 && token && !options.handleUnauthorized) recoverFromUnauthorized();
+    if (response.status === 403 && token && payload.reason === 'phone_unverified') requirePhoneVerification();
     throw new ApiError(response.status, message, payload);
   }
 

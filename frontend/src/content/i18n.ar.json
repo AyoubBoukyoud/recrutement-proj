@@ -119,5 +119,16 @@
   "center_access_pending_body": "تم تسجيل دخولك، لكن حسابك لا يملك بعد صلاحية مركز التكوين. تواصل مع المسؤول لتفعيلها.",
   "center_access_pending_cta": "المتابعة إلى مساحتي",
   "auth_brand_ecosystem": "المرشحون ومسؤولو التوظيف ومراكز التكوين: مساحة مشتركة لدعم كل مسار مهني.",
-  "auth_brand_secure": "دخول آمن · دون كلمة مرور"
+  "auth_brand_secure": "دخول آمن · دون كلمة مرور",
+  "verify_phone_title": "أكّد رقم هاتفك",
+  "verify_phone_subtitle": "رقم هاتفك المحمول ضروري لاستخدام Amud Skills: نتواصل معك من خلاله ونؤمّن به حسابك. سنرسل إليك رمزًا لتأكيده.",
+  "verify_phone_existing_subtitle": "أكّد الرقم المسجّل في حسابك أو أدخل رقمًا آخر. سنرسل إليك رمزًا لتأكيده.",
+  "verify_phone_send_cta": "إرسال الرمز",
+  "verify_phone_code_title": "أدخل الرمز المرسل إلى",
+  "verify_phone_confirm_cta": "تأكيد الرقم",
+  "verify_phone_change_number": "تغيير الرقم",
+  "verify_phone_error_taken": "هذا الرقم مستخدم في حساب آخر. سجّل الدخول بهذا الرقم أو استخدم رقمًا آخر.",
+  "verify_phone_merged_title": "تم العثور على حسابك",
+  "verify_phone_merged_body": "هذا الرقم مرتبط بحسابك في Amud Skills. تم ربط حساب Google به، ويمكنك الآن تسجيل الدخول بأيّ منهما.",
+  "verify_phone_continue_cta": "متابعة"
 }

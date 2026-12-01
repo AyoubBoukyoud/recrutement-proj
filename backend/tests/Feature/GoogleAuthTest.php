@@ -273,6 +273,68 @@ class GoogleAuthTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
+    /**
+     * The whole journey of one person: Google first (and the phone number it
+     * then requires), Google again after signing out, then the phone code —
+     * always the same account, and the number is asked for only once.
+     */
+    public function test_google_first_then_google_again_then_phone_all_reach_one_account(): void
+    {
+        $this->googleReturns($this->claims());
+        $phone = '+212611111111';
+
+        // 1. First Google sign-in: account created, number not yet confirmed.
+        $first = $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])
+            ->assertOk()
+            ->assertJsonPath('user.phone', null)
+            ->assertJsonPath('user.phone_verified', false);
+        $userId = $first->json('user.id');
+        $token = $first->json('token');
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/candidate/profile')
+            ->assertForbidden()->assertJsonPath('reason', 'phone_unverified');
+
+        // …so the app asks for the number and confirms it with a code.
+        $this->app['auth']->forgetGuards();
+        $code = $this->withToken($token)->postJson('/api/auth/phone/change', ['phone' => $phone])
+            ->assertOk()->json('debug_otp_code');
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/auth/phone/change/confirm', ['phone' => $phone, 'code' => $code])
+            ->assertOk()
+            ->assertJsonPath('user.id', $userId)
+            ->assertJsonPath('user.phone_verified', true);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/candidate/profile')->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->postJson('/api/auth/logout')->assertOk();
+
+        // 2. Signed out, back with Google: same account, nothing left to confirm.
+        $this->app['auth']->forgetGuards();
+        $second = $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])
+            ->assertOk()
+            ->assertJsonPath('user.id', $userId)
+            ->assertJsonPath('user.phone', $phone)
+            ->assertJsonPath('user.phone_verified', true);
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($second->json('token'))->getJson('/api/candidate/profile')->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($second->json('token'))->postJson('/api/auth/logout')->assertOk();
+
+        // 3. Signed out, back with the phone code instead: still the same account.
+        $this->app['auth']->forgetGuards();
+        \App\Models\OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
+        $this->signInWithCode($phone)
+            ->assertOk()
+            ->assertJsonPath('user.id', $userId)
+            ->assertJsonPath('user.phone_verified', true);
+
+        $this->assertSame(1, User::count());
+        $this->assertSame('google-sub-1', User::sole()->google_id);
+    }
+
     public function test_a_link_ticket_is_single_use_and_never_blocks_the_phone_sign_in(): void
     {
         // Tickets are only issued when the email belongs to an unverified account.

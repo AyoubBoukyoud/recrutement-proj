@@ -119,5 +119,16 @@
   "center_access_pending_body": "You’re signed in, but your account does not yet have training centre access. Contact your administrator to activate it.",
   "center_access_pending_cta": "Continue to my workspace",
   "auth_brand_ecosystem": "Candidates, recruiters and training centres: one place to move every career forward.",
-  "auth_brand_secure": "Secure sign-in · No password"
+  "auth_brand_secure": "Secure sign-in · No password",
+  "verify_phone_title": "Confirm your number",
+  "verify_phone_subtitle": "Your mobile number is required to use Amud Skills: it is how we reach you and how your account is secured. We will send you a code to confirm it.",
+  "verify_phone_existing_subtitle": "Confirm the number saved on your account, or enter another one. We will send you a code to confirm it.",
+  "verify_phone_send_cta": "Send me the code",
+  "verify_phone_code_title": "Enter the code sent to",
+  "verify_phone_confirm_cta": "Confirm number",
+  "verify_phone_change_number": "Change number",
+  "verify_phone_error_taken": "This number is already used by another account. Sign in with that number, or use a different one.",
+  "verify_phone_merged_title": "Account found",
+  "verify_phone_merged_body": "This number already belongs to your Amud Skills account. Your Google account is now linked to it, so you can sign in with either.",
+  "verify_phone_continue_cta": "Continue"
 }

@@ -119,5 +119,16 @@
   "center_access_pending_body": "Sie sind angemeldet, aber Ihr Konto hat noch keinen Zugang zum Bildungszentrum. Wenden Sie sich zur Freischaltung an Ihren Administrator.",
   "center_access_pending_cta": "Weiter zu meinem Bereich",
   "auth_brand_ecosystem": "Bewerber, Recruiter und Bildungszentren: ein gemeinsamer Ort für den nächsten Karriereschritt.",
-  "auth_brand_secure": "Sichere Anmeldung · Ohne Passwort"
+  "auth_brand_secure": "Sichere Anmeldung · Ohne Passwort",
+  "verify_phone_title": "Bestätigen Sie Ihre Nummer",
+  "verify_phone_subtitle": "Für Amud Skills ist Ihre Handynummer erforderlich: Darüber erreichen wir Sie und sichern Ihr Konto. Wir senden Ihnen einen Code zur Bestätigung.",
+  "verify_phone_existing_subtitle": "Bestätigen Sie die in Ihrem Konto gespeicherte Nummer oder geben Sie eine andere ein. Wir senden Ihnen einen Code zur Bestätigung.",
+  "verify_phone_send_cta": "Code erhalten",
+  "verify_phone_code_title": "Geben Sie den Code ein, gesendet an",
+  "verify_phone_confirm_cta": "Nummer bestätigen",
+  "verify_phone_change_number": "Nummer ändern",
+  "verify_phone_error_taken": "Diese Nummer wird bereits von einem anderen Konto verwendet. Melden Sie sich mit dieser Nummer an oder verwenden Sie eine andere.",
+  "verify_phone_merged_title": "Konto gefunden",
+  "verify_phone_merged_body": "Diese Nummer gehört bereits zu Ihrem Amud-Skills-Konto. Ihr Google-Konto ist jetzt damit verknüpft – Sie können sich mit beidem anmelden.",
+  "verify_phone_continue_cta": "Weiter"
 }

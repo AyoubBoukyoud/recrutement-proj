@@ -78,8 +78,10 @@ Route::post('/quote-requests', [QuoteRequestController::class, 'store'])->middle
 
 // `throttle:api` is a generous per-user catch-all (AppServiceProvider) so
 // every authenticated route has *some* bound, even the ones with no
-// endpoint-specific limiter below. `account.active` refuses a blocked account.
-Route::middleware(['auth:sanctum', 'throttle:api', 'account.active'])->group(function () {
+// endpoint-specific limiter below. `account.active` refuses a blocked account;
+// `phone.verified` keeps an account that has not proved a phone number (a
+// Google sign-in) to the routes that let it add one.
+Route::middleware(['auth:sanctum', 'throttle:api', 'account.active', 'phone.verified'])->group(function () {
     Route::prefix('timetable')->controller(TimetableController::class)->group(function () {
         Route::get('/centers', 'centers');
         Route::prefix('centers/{center}')->group(function () {

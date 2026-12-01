@@ -16,6 +16,9 @@ export interface AuthUser {
   /** Rôles Spatie bruts renvoyés par l'API (ex. "Administrator", "Company") —
    *  conservés pour les écrans portés depuis web-admin, qui les affichent tels quels. */
   roles?: string[];
+  /** `false` tant que le compte n'a pas confirmé de numéro (connexion Google) :
+   *  l'app l'envoie alors sur /verify-phone. Absent = pas encore connu. */
+  phoneVerified?: boolean;
 }
 
 export type ProfileStep = 1 | 2 | 3 | 4 | 5;

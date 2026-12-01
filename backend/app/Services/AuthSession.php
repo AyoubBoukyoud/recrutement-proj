@@ -33,6 +33,10 @@ class AuthSession
             'user' => [
                 'id' => $user->id,
                 'phone' => $user->phone,
+                // False for a Google sign-in that has not confirmed a number:
+                // the app sends it to "verify your number" first, and the API
+                // refuses it everything else (EnsurePhoneIsVerified).
+                'phone_verified' => $user->phone_verified_at !== null,
                 'roles' => $user->getRoleNames(),
             ],
             'deletion_pending' => $user->deletion_requested_at !== null,

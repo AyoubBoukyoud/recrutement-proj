@@ -68,7 +68,7 @@ export default function AccountPage() {
   const confirmPhone = useMutation({
     mutationFn: () => accountApi.confirmPhone(normalizedPhone, code, token as string),
     onSuccess: () => {
-      updateUser({ phone: normalizedPhone });
+      updateUser({ phone: normalizedPhone, phoneVerified: true });
       setStage("phone");
       setPhone("");
       setCode("");

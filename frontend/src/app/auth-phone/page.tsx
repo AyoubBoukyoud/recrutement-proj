@@ -16,6 +16,7 @@ import { DEFAULT_COUNTRY, countryByIso, detectCountry } from '@/lib/countries';
 import { CountryPicker } from '@/components/shared/CountryPicker';
 import { useProfile } from '@/context/ProfileContext';
 import { destinationForRole } from '@/lib/roleDestination';
+import { VERIFY_PHONE_PATH } from '@/lib/authSession';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { AuthBrandBanner } from '@/components/AuthBrandPanel';
 import {
@@ -93,7 +94,7 @@ export default function AuthPhonePage() {
   // session sur le même appareil. On renvoie vers l'espace du rôle.
   useEffect(() => {
     if (isLoading || !user || !token) return;
-    router.replace(destinationForRole(user.role, getIncompleteStep()));
+    router.replace(user.phoneVerified === false ? VERIFY_PHONE_PATH : destinationForRole(user.role, getIncompleteStep()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, user, token]);
 

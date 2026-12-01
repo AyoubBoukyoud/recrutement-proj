@@ -56,6 +56,8 @@ export type VerifyResult =
       ok: true;
       role: UserRole;
       deletionPending: boolean;
+      /** Faux pour un compte Google sans numéro confirmé : direction /verify-phone. */
+      phoneVerified: boolean;
       /** Issue du rattachement Google demandé avec ce code, s'il y en avait un. */
       googleLink: OtpVerifyResponse["google_link"];
     }
@@ -90,10 +92,13 @@ interface AuthContextValue {
   ) => Promise<VerifyResult>;
   /** Termine « Continuer avec Google » : même session qu'après un code OTP. */
   signInWithGoogleCode: (code: string) => Promise<VerifyResult>;
+  /** Remplace la session par celle que l'API vient d'ouvrir (numéro confirmé
+   *  qui appartenait à un autre compte : on bascule sur celui-ci). */
+  adoptSession: (data: OtpVerifyResponse) => VerifyResult;
   logout: () => void;
   /** Met à jour l'utilisateur en session après un changement confirmé par
    *  l'API (ex. numéro ajouté depuis « Mon compte »). */
-  updateUser: (patch: Partial<Pick<AuthUser, "name" | "phone" | "email">>) => void;
+  updateUser: (patch: Partial<Pick<AuthUser, "name" | "phone" | "email" | "phoneVerified">>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -247,7 +252,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
      */
     if (!storedToken) return;
     const restoredToken = storedToken;
-    authRepository.validateSession(restoredToken).catch((error: unknown) => {
+    authRepository.validateSession(restoredToken).then((me) => {
+      // Une session ouverte avant l'obligation du numéro ne savait pas s'il
+      // était confirmé : `/auth/me` le dit, PhoneVerificationGate s'en sert.
+      if (typeof me.phone_verified !== "boolean") return;
+      if (readStorage<string | null>(STORAGE_KEYS.token, null) !== restoredToken) return;
+      setUser((current) => {
+        if (!current || current.phoneVerified === me.phone_verified) return current;
+        const next = { ...current, phoneVerified: me.phone_verified, phone: me.phone ?? current.phone };
+        persistUser(next);
+        return next;
+      });
+    }, (error: unknown) => {
       if (!(error instanceof ApiError) || error.status !== 401) return;
       // Un autre flux a pu remplacer le jeton entre-temps (nouvelle connexion).
       if (readStorage<string | null>(STORAGE_KEYS.token, null) !== restoredToken) return;
@@ -357,6 +373,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         name: user?.name ?? DEFAULT_NAME_BY_ROLE[role],
         phone: data.user.phone,
         roles: data.user.roles ?? [],
+        // Absent (maquette, ancienne API) : on ne bloque personne.
+        phoneVerified: data.user.phone_verified !== false,
       };
 
       setToken(data.token);
@@ -369,6 +387,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ok: true,
         role,
         deletionPending: data.deletion_pending ?? false,
+        phoneVerified: authUser.phoneVerified !== false,
         googleLink: data.google_link ?? null,
       };
     },
@@ -428,7 +447,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [token]);
 
   const updateUser = useCallback(
-    (patch: Partial<Pick<AuthUser, "name" | "phone" | "email">>) => {
+    (patch: Partial<Pick<AuthUser, "name" | "phone" | "email" | "phoneVerified">>) => {
       setUser((current) => {
         if (!current) return current;
         const next = { ...current, ...patch };
@@ -452,6 +471,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       requestOtp,
       verifyOtp,
       signInWithGoogleCode,
+      adoptSession: openSession,
       logout,
       updateUser,
     }),
@@ -467,6 +487,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       requestOtp,
       verifyOtp,
       signInWithGoogleCode,
+      openSession,
       logout,
       updateUser,
     ],

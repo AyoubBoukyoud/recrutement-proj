@@ -119,5 +119,16 @@
   "center_access_pending_body": "Votre compte est connecté, mais il ne dispose pas encore de l’accès centre de formation. Contactez votre administrateur pour l’activer.",
   "center_access_pending_cta": "Continuer vers mon espace",
   "auth_brand_ecosystem": "Candidats, recruteurs et centres de formation : un même espace pour faire avancer chaque parcours.",
-  "auth_brand_secure": "Connexion sécurisée · Sans mot de passe"
+  "auth_brand_secure": "Connexion sécurisée · Sans mot de passe",
+  "verify_phone_title": "Confirmez votre numéro",
+  "verify_phone_subtitle": "Votre numéro de mobile est nécessaire pour utiliser Amud Skills : il sert à vous joindre et à sécuriser votre compte. Nous vous envoyons un code pour le confirmer.",
+  "verify_phone_existing_subtitle": "Confirmez le numéro enregistré sur votre compte, ou saisissez-en un autre. Nous vous envoyons un code pour le confirmer.",
+  "verify_phone_send_cta": "Recevoir le code",
+  "verify_phone_code_title": "Entrez le code reçu au",
+  "verify_phone_confirm_cta": "Confirmer le numéro",
+  "verify_phone_change_number": "Modifier le numéro",
+  "verify_phone_error_taken": "Ce numéro est déjà utilisé par un autre compte. Connectez-vous avec ce numéro, ou utilisez-en un autre.",
+  "verify_phone_merged_title": "Compte retrouvé",
+  "verify_phone_merged_body": "Ce numéro appartient déjà à votre compte Amud Skills. Votre compte Google y est maintenant rattaché : vous pourrez vous connecter avec l’un ou l’autre.",
+  "verify_phone_continue_cta": "Continuer"
 }

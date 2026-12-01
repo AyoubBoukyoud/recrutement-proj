@@ -19,7 +19,7 @@ export interface OtpRequestResponse {
 
 export interface OtpVerifyResponse {
   token: string;
-  user: { id: number | string; phone: string | null; roles: string[] };
+  user: { id: number | string; phone: string | null; roles: string[]; phone_verified?: boolean };
   deletion_pending?: boolean;
   /** Présent quand le code finit un « Continuer avec Google » à rattacher. */
   google_link?: "linked" | "expired" | "conflict" | null;
@@ -57,7 +57,13 @@ export interface AuthRepository {
    * avec une `ApiError` 401 s'il a été révoqué ou a expiré ; l'appelant décide
    * de la suite (aucune redirection automatique).
    */
-  validateSession(token: string): Promise<void>;
+  validateSession(token: string): Promise<SessionUser>;
+}
+
+/** Ce que `/auth/me` dit du compte, utile pour remettre la session à jour. */
+export interface SessionUser {
+  phone?: string | null;
+  phone_verified?: boolean;
 }
 
 const DEVICE_NAME = "Amud Skills PWA";
@@ -88,7 +94,7 @@ const httpAuth: AuthRepository = {
     apiPost<void>("/auth/logout", {}, token).then(() => undefined),
 
   validateSession: (token) =>
-    apiGet<unknown>("/auth/me", token, { handleUnauthorized: true }).then(() => undefined),
+    apiGet<SessionUser>("/auth/me", token, { handleUnauthorized: true }),
 };
 
 const mockAuth: AuthRepository = {
@@ -135,7 +141,7 @@ const mockAuth: AuthRepository = {
   // Rien à révoquer : le jeton de maquette n'existe que dans cet onglet.
   logout: () => Promise.resolve(),
 
-  validateSession: () => Promise.resolve(),
+  validateSession: () => Promise.resolve({}),
 };
 
 export const authRepository: AuthRepository =

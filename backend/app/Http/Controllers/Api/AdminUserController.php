@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -259,6 +260,14 @@ class AdminUserController extends Controller
      * an impersonated session is identifiable in the tokens table rather than
      * looking like an ordinary login.
      */
+    /** Names every impersonation token, so it can be told apart from the owner's own sessions. */
+    public const IMPERSONATION_TOKEN_PREFIX = "Impersonation par l'administrateur #";
+
+    public static function isImpersonationToken(PersonalAccessToken $token): bool
+    {
+        return str_starts_with((string) $token->name, self::IMPERSONATION_TOKEN_PREFIX);
+    }
+
     public function impersonate(Request $request, User $user): JsonResponse
     {
         $admin = $request->user();
@@ -287,7 +296,7 @@ class AdminUserController extends Controller
         ]);
 
         $token = $user->createToken(
-            "Impersonation par l'administrateur #{$admin->id}",
+            self::IMPERSONATION_TOKEN_PREFIX.$admin->id,
             ['*'],
             now()->addMinutes((int) config('admin.impersonation_minutes', 60)),
         );
