@@ -1,3 +1,5 @@
+> Historical snapshot. For the current implementation and remaining work, see [FEATURES_TO_IMPLEMENT.md](FEATURES_TO_IMPLEMENT.md).
+
 # Full functionality audit — every major flow
 
 Date: 5 September 2026

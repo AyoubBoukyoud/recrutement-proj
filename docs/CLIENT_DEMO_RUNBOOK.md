@@ -69,8 +69,10 @@ The choice is an intent, not a permission grant. For a centre account, deploy
 the `2026_10_27_100000_add_training_center_role` migration, then create the
 account or assign **Training Center / Centre de formation** from
 `/admin/utilisateurs`. Use that account's phone number or linked Google account
-to sign in. Its destination is `/amud/centre/dashboard`; the existing centre
-workspace still uses clearly labelled browser-local demonstration data. A
+to sign in. Its destination is `/amud/centre/dashboard`; the live centre
+workspace uses the Laravel API. The optional presentation toggle preserves the
+clearly labelled fictional browser demo. Centre settings link real teacher and
+student accounts to their personal records. A
 centre intent on an account without that role shows an access explanation
 and offers to continue to its actual workspace.
 
@@ -105,7 +107,7 @@ cd frontend && npm run test:demo-roles
 cd frontend && npx tsc --noEmit
 cd frontend && npm run lint
 cd frontend && npm run build
-cd mobile-expo && npx tsc --noEmit
+cd mobile-expo && npm run typecheck && npm test
 ```
 
 Also verify at narrow and desktop widths: public mobile menu, recruiter horizontal navigation,

@@ -22,3 +22,7 @@ tsconfig.tsbuildinfo
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Playwright artifacts
+/test-results/
+/playwright-report/

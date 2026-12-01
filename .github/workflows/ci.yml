@@ -47,6 +47,9 @@ jobs:
       - name: Run backend tests
         run: php artisan test --compact
 
+      - name: Verify language evaluation reports
+        run: python3 scripts/test_evaluate_language_grades.py
+
       - name: Check PHP formatting
         run: ./vendor/bin/pint --test
 
@@ -80,6 +83,9 @@ jobs:
       - name: Verify client contracts
         run: npm run test:client-demo
 
+      - name: Verify role and language exam contracts
+        run: npm run test:demo-roles && npm run test:language-exam
+
       - name: Type-check frontend
         run: npx tsc --noEmit
 
@@ -88,3 +94,47 @@ jobs:
 
       - name: Build production frontend without mocks
         run: npm run verify:no-mocks
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-expo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile-expo/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx expo export --platform web
+
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, mbstring, intl, fileinfo
+      - run: composer install --working-dir=../backend --no-interaction --prefer-dist --no-progress
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-traces
+          path: frontend/test-results/

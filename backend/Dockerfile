@@ -1,5 +1,5 @@
-# 8.3.36 fixes CVE-2026-109618 / CVE-2026-109619; see Dockerfile.prod.
-FROM php:8.3.36-cli
+# Keep development on the production PHP version; Symfony requires PHP 8.4.1+.
+FROM php:8.4.27-cli
 
 # System deps: build headers for PHP extensions, a MySQL client, Tesseract OCR
 # (TesseractOcrService shells out to the `tesseract` binary), Python/ffmpeg for
@@ -7,12 +7,12 @@ FROM php:8.3.36-cli
 # to build this app's own Vite assets (resources/js, resources/css).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git unzip curl ca-certificates gnupg \
-        libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev \
+        libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libicu-dev libsqlite3-dev \
         default-mysql-client \
         tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr-ara tesseract-ocr-deu \
         python3 python3-venv ffmpeg \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring bcmath gd zip pcntl intl \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql pdo_sqlite sqlite3 mbstring bcmath gd zip pcntl intl \
     && python3 -m venv /opt/whisper-venv \
     && /opt/whisper-venv/bin/pip install --no-cache-dir 'faster-whisper==1.2.1' 'av>=15,<18' \
     && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \

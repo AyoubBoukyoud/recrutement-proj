@@ -20,7 +20,7 @@ MySQL + phpMyAdmin run in Docker.
 
 | Tool         | Version              | Check                    |
 | ------------ | -------------------- | ------------------------ |
-| PHP          | 8.3+ (8.4 is fine)   | `php -v`                 |
+| PHP          | 8.4.1+   | `php -v`                 |
 | Composer     | 2.x                  | `composer -V`            |
 | Node.js      | 20+ (22 recommended) | `node -v`                |
 | Docker + Compose plugin | any recent | `docker compose version` |

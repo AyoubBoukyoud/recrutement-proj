@@ -19,6 +19,8 @@ Tesseract, Whisper — see [SETUP.md](SETUP.md), which also has a troubleshootin
 
 ## Run it
 
+Use PHP 8.4.1+; Composer resolves dependencies against the production PHP 8.4.27 runtime.
+
 Four processes, in this order. Each wants its own terminal.
 
 ```bash
@@ -151,15 +153,34 @@ network and port 8000 must be open in the firewall.
 
 ```bash
 cd backend  && php artisan test          # requires the pdo_sqlite PHP extension
+# Alternatively, after building the development backend image:
+# docker compose run --rm backend php artisan test
 cd backend  && ./vendor/bin/pint         # formatter
 cd mobile-expo && npx tsc --noEmit
 cd frontend && npm run test:client-demo && npx tsc --noEmit && npm run lint && npm run build
 ```
 
-The mobile app is currently a separate nested Git repository in this workspace;
-the root CI validates the web and backend until that repository is flattened or
-given a real submodule remote. Run the mobile type-check locally from its own
-directory as shown above.
+The mobile source is part of this repository. CI checks Laravel, Next.js, Expo,
+translation coverage, release configuration, dependency audits, and browser journeys
+at desktop and phone widths. Run `cd mobile-expo && npm test` for the mobile checks.
+
+Browser tests use a temporary SQLite database and real OTP/API requests:
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+They require `pdo_sqlite`; the runner never uses your normal database. Frontend
+and API test servers use ports 3011 and 8011. Do not run a production build in the
+same frontend directory while its development server is running.
+
+For mobile release builds, configure `EXPO_PUBLIC_API_URL` and
+`EXPO_PUBLIC_WEB_URL` as public HTTPS URLs in the matching EAS environment, then
+run `eas build --profile preview` or `eas build --profile production` from
+`mobile-expo/`. Release configuration refuses local/HTTP URLs. Store signing and
+submission still use your own Expo, Apple and Google accounts.
 
 Optional local tooling, all degrading gracefully when absent: `GEMINI_API_KEY` for reading CV PDFs,
 Tesseract for scanned images, `pip install faster-whisper` for the spoken language assessment.

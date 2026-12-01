@@ -14,7 +14,8 @@
     "test:language-exam": "node --test scripts/test-language-exam.cjs",
     "test:client-demo": "node scripts/verify-client-demo.mjs",
     "test:demo-roles": "node scripts/verify-demo-roles.cjs",
-    "verify:no-mocks": "rm -rf .next && NEXT_PUBLIC_USE_MOCKS=0 NEXT_PUBLIC_SHOW_DEV_TOOLS=0 NEXT_PUBLIC_ENABLE_PROTOTYPES=0 next build --webpack && ! grep -rlE 'mock-token-|cv-youssef-amrani|\\[maquette\\]' .next/static/chunks/"
+    "verify:no-mocks": "rm -rf .next && NEXT_PUBLIC_USE_MOCKS=0 NEXT_PUBLIC_SHOW_DEV_TOOLS=0 NEXT_PUBLIC_ENABLE_PROTOTYPES=0 next build --webpack && ! grep -rlE 'mock-token-|cv-youssef-amrani|\\[maquette\\]' .next/static/chunks/",
+    "test:e2e": "playwright test"
   },
   "overrides": {
     "fast-uri": "^3.1.6",
@@ -37,6 +38,7 @@
     "scrolly-video": "^0.0.24"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^20.11.0",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.0",

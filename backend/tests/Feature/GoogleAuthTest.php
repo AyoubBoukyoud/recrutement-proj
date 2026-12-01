@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\OtpCode;
 use App\Models\User;
 use App\Services\GoogleAuth\GoogleOidcProvider;
 use App\Services\GoogleAuth\InvalidGoogleIdToken;
@@ -334,7 +335,7 @@ class GoogleAuthTest extends TestCase
 
         // 3. Signed out, back with the phone code instead: still the same account.
         $this->app['auth']->forgetGuards();
-        \App\Models\OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
+        OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
         $this->signInWithCode($phone)
             ->assertOk()
             ->assertJsonPath('user.id', $userId)
@@ -382,7 +383,7 @@ class GoogleAuthTest extends TestCase
         $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])
             ->assertOk()->assertJsonPath('user.id', $first);
         $this->app['auth']->forgetGuards();
-        \App\Models\OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
+        OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
         $this->signInWithCode($phone)->assertOk()->assertJsonPath('user.id', $first);
 
         $this->assertSame(1, User::count());
@@ -402,7 +403,7 @@ class GoogleAuthTest extends TestCase
     private function confirmNumber(string $token, string $phone): TestResponse
     {
         $this->app['auth']->forgetGuards();
-        \App\Models\OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
+        OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
         $code = $this->withToken($token)->postJson('/api/auth/phone/change', ['phone' => $phone])
             ->assertOk()->json('debug_otp_code');
         $this->app['auth']->forgetGuards();

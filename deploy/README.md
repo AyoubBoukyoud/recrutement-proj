@@ -117,3 +117,18 @@ To restore, stop application writes first, then stream a chosen archive into
 the database container only after confirming the target database and backup
 timestamp. Test a restore on a separate database before treating a backup as
 recoverable.
+
+## December operations and client incidents
+
+Deploy migrations before using the live attendance, teacher receipts, leads,
+profile/site settings and personal training workspaces. The frontend container's
+`INTERNAL_API_URL=http://backend-web:8080/api` reads published centre presentations
+on the private Docker network; browsers continue using `/api`.
+
+Administrators inspect rendering failures at `/admin/incidents`. The public
+reporting endpoint accepts only event ids, platform, surface, error class and
+build metadata, is rate-limited, and does not accept error messages, stacks or
+form contents. Laravel logs each new event; normal log collection can alert on
+`Client rendering failure`. The scheduler deletes stored events after 30 days.
+This covers JavaScript rendering failures; native crash collection and external
+uptime alerts still need deployment-specific monitoring.

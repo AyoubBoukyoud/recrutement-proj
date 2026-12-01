@@ -1,3 +1,5 @@
+> Historical snapshot. For the current implementation and remaining work, see [FEATURES_TO_IMPLEMENT.md](FEATURES_TO_IMPLEMENT.md).
+
 Recruitment Platform MVP — Implementation Plan
 
 Context

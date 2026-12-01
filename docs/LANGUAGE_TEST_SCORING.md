@@ -33,3 +33,19 @@ The older "meets the standard" prompt passed 1 of 5 such texts. At B2 and C1 the
 These rules prevent specific false passes; they do not establish psychometric validity. The thresholds, shortest task lengths, question bank difficulty, AI rubric and weakest-task aggregation are product policies awaiting calibration. Two calls to the same model are repeated estimates, not independent expert examiners.
 
 Before claiming CEFR accuracy, assemble a consented dataset covering A1–C2, with real writing and speech rated independently by qualified examiners. Include borderline performances, accents, background noise, missing and off-topic responses. Compare skill and overall pass decisions on held-out examples; report false-pass and false-fail rates, agreement by level, subgroup results and stability across repeated runs. Set cut scores from those results and repeat validation after changing the model, prompts, bank or scoring policy. Synthetic strong/weak examples and passing software tests are insufficient for that claim.
+
+## Reproducible evaluation reports
+
+Prepare consented, independently rated samples outside the repository as JSONL:
+
+```json
+{"sample_id":"held-out-001","level":"B2","skill":"writing","human_pass":true,"predicted_pass":false}
+```
+
+Run `python3 backend/scripts/evaluate-language-grades.py /path/to/ratings.jsonl
+--output /path/to/report.json` on one line. Valid skills are reading, listening,
+writing and speaking. Duplicate/incomplete records are rejected. Reports list
+false-pass and false-fail rates separately and explicitly list unmeasured
+level/skill combinations. A rate with no eligible samples is null, not zero.
+The evaluator never sends learner text to a provider and never changes cut scores.
+Its synthetic software checks validate the reporting arithmetic, not CEFR validity.
