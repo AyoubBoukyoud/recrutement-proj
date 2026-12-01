@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "AMUD Skills",
+    "slug": "amud-skills",
+    "version": "1.0.0",
+    "scheme": "recruitment",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.amud.skills"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.amud.skills"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-splash-screen",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow the app to use the camera to record your presentation video and scan referral QR codes.",
+          "microphonePermission": "Allow the app to use the microphone to record your presentation video."
+        }
+      ],
+      "expo-audio",
+      "expo-sqlite",
+      "@react-native-community/datetimepicker",
+      "expo-secure-store"
+    ]
+  }
+}
