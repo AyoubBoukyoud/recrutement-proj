@@ -139,8 +139,9 @@ class PhoneChangeController extends Controller
      *  - `merge`: it belongs to a real account, and the caller is a Google
      *    sign-in that has not confirmed a number yet and holds nothing of its
      *    own. Proving the number is proving that account is the caller's:
-     *    Google is linked to it and the empty Google account goes away —
-     *    otherwise the same person would end up with two accounts.
+     *    that Google account is linked to it (as a further one if it already
+     *    has one — a second Gmail of the same person) and the empty account
+     *    goes away, otherwise the same person would end up with two.
      *
      * @return array{action: 'set'|'replace'|'merge', owner: ?User}
      */
@@ -181,8 +182,7 @@ class PhoneChangeController extends Controller
         return $user->phone_verified_at === null
             && $user->deletion_requested_at === null
             && $this->holdsNothing($user)
-            && $owner->isActive()
-            && ($owner->google_id === null || $user->google_id === null);
+            && $owner->isActive();
     }
 
     /** No dossier, no recruiter or billing identity, no history, no staff role. */
@@ -232,6 +232,11 @@ class PhoneChangeController extends Controller
 
             if ($identity['google_id'] && ! $owner->google_id) {
                 $attributes['google_id'] = $identity['google_id'];
+            } elseif ($identity['google_id'] && $owner->google_id !== $identity['google_id']) {
+                $owner->googleIdentities()->firstOrCreate(
+                    ['google_id' => $identity['google_id']],
+                    ['email' => $identity['email']],
+                );
             }
 
             if ($identity['email'] && $identity['email_verified']) {

@@ -30,6 +30,22 @@ class User extends Authenticatable
         return $this->hasOne(CandidateProfile::class);
     }
 
+    /** Google accounts beyond `google_id` that also sign in here. */
+    public function googleIdentities(): HasMany
+    {
+        return $this->hasMany(UserGoogleIdentity::class);
+    }
+
+    /**
+     * The account a Google `sub` signs in to: its first Google account, or
+     * one added later.
+     */
+    public static function findByGoogleId(string $sub): ?self
+    {
+        return static::where('google_id', $sub)->first()
+            ?? UserGoogleIdentity::where('google_id', $sub)->first()?->user;
+    }
+
     /** A recruiter's ("Company" role) own profile, when the user is a recruiter. */
     public function companyProfile(): HasOne
     {

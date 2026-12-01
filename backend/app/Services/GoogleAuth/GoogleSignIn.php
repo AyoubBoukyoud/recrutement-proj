@@ -20,7 +20,8 @@ use Laravel\Socialite\Contracts\User as GoogleUser;
  * alone, because `users.email` can be typed in by administrators and never
  * verified by its owner:
  *
- *  1. `google_id` already linked            → signed in.
+ *  1. `google_id` already linked (or added
+ *     as a further Google account)          → signed in.
  *  2. email matches an account whose email
  *     was verified (by an earlier link)     → linked, then signed in.
  *  3. email matches an account whose email
@@ -64,7 +65,7 @@ class GoogleSignIn
         $sub = (string) $google->getId();
         $email = Str::lower(trim($google->getEmail()));
 
-        $user = User::where('google_id', $sub)->first();
+        $user = User::findByGoogleId($sub);
 
         if (! $user) {
             $owner = $this->userWithEmail($email);

@@ -25,6 +25,8 @@ class GoogleAuthTest extends TestCase
 
     private const FLOW = 'flow_0123456789abcdef';
 
+    private ?SocialiteUser $googleUser = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,8 +55,15 @@ class GoogleAuthTest extends TestCase
             'email' => $claims['email'] ?? null,
         ]);
 
+        // Registered once; a later call only switches the identity returned.
+        $first = $this->googleUser === null;
+        $this->googleUser = $user;
+        if (! $first) {
+            return;
+        }
+
         $provider = Mockery::mock(GoogleOidcProvider::class);
-        $provider->shouldReceive('user')->andReturn($user);
+        $provider->shouldReceive('user')->andReturnUsing(fn () => $this->googleUser);
         Socialite::shouldReceive('buildProvider')->andReturn($provider);
     }
 
@@ -333,6 +342,72 @@ class GoogleAuthTest extends TestCase
 
         $this->assertSame(1, User::count());
         $this->assertSame('google-sub-1', User::sole()->google_id);
+    }
+
+    /**
+     * One person, two Gmail addresses, one phone. The account was opened with
+     * the first Gmail and its number confirmed; signing in with the second
+     * Gmail and confirming the same number must land on that same account —
+     * and from then on either Gmail, or the phone, opens it directly.
+     */
+    public function test_a_second_gmail_confirming_the_same_number_reaches_the_same_account(): void
+    {
+        $phone = '+212611111111';
+        $first = $this->googleSignInAndConfirm($this->claims(), $phone)['user_id'];
+
+        // Second Gmail: a new, empty account until the number is confirmed…
+        $this->googleReturns($this->claims(['sub' => 'google-sub-2', 'email' => 'amina.pro@gmail.com', 'name' => 'Amina Pro']));
+        $session = $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])
+            ->assertOk()->assertJsonPath('user.phone_verified', false);
+        $this->assertNotSame($first, $session->json('user.id'));
+
+        // …which proves it is the same person: the session moves to the first account.
+        $switched = $this->confirmNumber($session->json('token'), $phone)
+            ->assertOk()
+            ->assertJsonPath('account_switched', true)
+            ->assertJsonPath('user.id', $first)
+            ->assertJsonPath('user.phone_verified', true);
+        $this->assertSame(1, User::count());
+        $this->app['auth']->forgetGuards();
+        $this->withToken($switched->json('token'))->getJson('/api/candidate/profile')->assertOk();
+
+        // Next time, the second Gmail opens the account directly…
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])
+            ->assertOk()->assertJsonPath('user.id', $first)->assertJsonPath('user.phone_verified', true);
+
+        // …and so do the first Gmail and the phone.
+        $this->googleReturns($this->claims());
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])
+            ->assertOk()->assertJsonPath('user.id', $first);
+        $this->app['auth']->forgetGuards();
+        \App\Models\OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
+        $this->signInWithCode($phone)->assertOk()->assertJsonPath('user.id', $first);
+
+        $this->assertSame(1, User::count());
+        $this->assertSame('amina@gmail.com', User::sole()->email);
+    }
+
+    /** @return array{user_id: int, token: string} */
+    private function googleSignInAndConfirm(array $claims, string $phone): array
+    {
+        $this->googleReturns($claims);
+        $session = $this->postJson('/api/auth/google/exchange', ['code' => $this->googleCallback()['code']])->assertOk();
+        $this->confirmNumber($session->json('token'), $phone)->assertOk()->assertJsonPath('account_switched', false);
+
+        return ['user_id' => $session->json('user.id'), 'token' => $session->json('token')];
+    }
+
+    private function confirmNumber(string $token, string $phone): TestResponse
+    {
+        $this->app['auth']->forgetGuards();
+        \App\Models\OtpCode::where('phone', $phone)->update(['last_sent_at' => null]);
+        $code = $this->withToken($token)->postJson('/api/auth/phone/change', ['phone' => $phone])
+            ->assertOk()->json('debug_otp_code');
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($token)->postJson('/api/auth/phone/change/confirm', ['phone' => $phone, 'code' => $code]);
     }
 
     public function test_a_link_ticket_is_single_use_and_never_blocks_the_phone_sign_in(): void
