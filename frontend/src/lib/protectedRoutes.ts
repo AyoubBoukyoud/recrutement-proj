@@ -30,7 +30,7 @@ export const CANDIDATE_PATHS = [
   '/messages',
 ] as const;
 
-export const STAFF_PREFIXES = ['/recruiter', '/agent', '/admin', '/amud/centre'] as const;
+export const STAFF_PREFIXES = ['/recruiter', '/agent', '/admin', '/amud/centre', '/amud/teacher', '/amud/student'] as const;
 
 const matches = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 

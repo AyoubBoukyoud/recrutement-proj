@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -23,3 +24,6 @@ Schedule::command('sanctum:prune-expired --hours=24')->daily();
 
 // CNDP erasure requests become final after their 30-day cancellation window.
 Schedule::command('candidates:purge-deleted')->daily()->withoutOverlapping();
+
+// Minimal application incident metadata is retained for thirty days.
+Schedule::call(fn () => DB::table('client_incidents')->where('created_at', '<', now()->subDays(30))->delete())->daily()->name('client-incidents:prune')->withoutOverlapping();

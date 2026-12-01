@@ -93,6 +93,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
+      INTERNAL_API_URL: http://backend-web:8080/api
       HOSTNAME: 0.0.0.0
       # Same secret as the backend: the proxy verifies presentation grants.
       PRESENTATION_ACCESS_SECRET: ${PRESENTATION_ACCESS_SECRET:-}

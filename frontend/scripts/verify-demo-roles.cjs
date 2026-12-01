@@ -112,16 +112,20 @@ async function verifyProxy() {
   const valid = grant();
   for (const role of DEMO_ROLES) {
     assert.equal(await target(role.path, 'admin', valid), null, `Granted admins reach ${role.path}`);
-    if (role.id !== 'centre') {
+    if (!['centre', 'teacher', 'student'].includes(role.id)) {
       assert.notEqual(await target(role.path, 'admin'), null, `A login alone must not open ${role.path}`);
       assert.notEqual(await target(role.path), null, `Anonymous users must not open ${role.path}`);
     }
   }
-  for (const portal of ['/amud/teacher/dashboard', '/amud/student/payments', '/amud/candidat', '/amud/candidat/profil']) {
+  for (const portal of ['/amud/candidat', '/amud/candidat/profil']) {
     for (const role of [undefined, 'centre', 'candidate', 'admin']) assert.equal(await target(portal, role), '/', `${portal} closed for ${role ?? 'anonymous'}`);
     assert.equal(await target(portal, 'admin', grant({ secret: 'forged-secret-0123456789abcdef0123456789' })), '/', 'Forged grants are rejected');
     assert.equal(await target(portal, 'admin', grant({ exp: Math.floor(Date.now() / 1000) - 1 })), '/', 'Expired grants are rejected');
     assert.equal(await target(portal, 'admin', 'garbage'), '/', 'Malformed grants are rejected');
+  }
+  for (const portal of ['/amud/teacher/dashboard', '/amud/student/payments']) {
+    for (const role of ['centre', 'admin']) assert.equal(await target(portal, role), null);
+    for (const role of [undefined, 'candidate']) assert.equal(await target(portal, role), '/auth-phone');
   }
   for (const page of UPCOMING_CENTRE_PAGES) {
     assert.equal(await target(page.path, 'centre'), `/amud/centre/a-venir/${page.slug}`, `${page.path} shows its placeholder`);
@@ -129,7 +133,7 @@ async function verifyProxy() {
     assert.equal(await target(page.path, 'centre', valid), null, 'A granted presentation keeps the prototype');
     assert.equal(await target(page.path), '/auth-phone');
   }
-  for (const live of ['/amud/centre/dashboard', '/amud/centre/etudiants', '/amud/centre/planning', '/amud/centre/paiements-etudiants', '/amud/centre/a-venir/presences']) {
+  for (const live of ['/amud/centre/dashboard', '/amud/centre/etudiants', '/amud/centre/planning', '/amud/centre/paiements-etudiants', '/amud/centre/presences', '/amud/centre/leads', '/amud/centre/remuneration', '/amud/centre/profil', '/amud/centre/parametres', '/amud/centre/site', '/amud/centre/statistiques']) {
     assert.equal(await target(live, 'centre'), null, `${live} stays available to centre accounts`);
     assert.equal(await target(live, 'admin'), null, `${live} stays available to administrators`);
   }
@@ -143,7 +147,7 @@ async function verifyProxy() {
   assert.equal(await target('/recruiter', 'admin'), '/auth-phone');
   assert.equal(await target('/admin', 'centre'), '/auth-phone');
   assert.equal(await target('/recruiter', 'centre'), '/auth-phone');
-  console.log('Proxy passed: signed presentation grants only, forged/expired grants rejected, placeholders for unfinished centre pages, live pages kept, real role restrictions.');
+  console.log('Proxy passed: signed presentation grants only, forged/expired grants rejected, live centre modules and personal portals, live pages kept, real role restrictions.');
 }
 
 const { destinationForRole } = load('@/lib/roleDestination');

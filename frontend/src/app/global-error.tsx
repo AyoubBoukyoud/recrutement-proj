@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { reportClientError } from '@/lib/reportClientError';
 
 export default function GlobalError({
   error,
@@ -12,6 +13,7 @@ export default function GlobalError({
   useEffect(() => {
     // eslint-disable-next-line no-console -- seul filet de sécurité si la mise en page racine elle-même a échoué.
     console.error(error);
+    reportClientError(error, 'web-root');
   }, [error]);
 
   return (

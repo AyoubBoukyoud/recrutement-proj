@@ -21,6 +21,7 @@ import { DemoRoleButton } from '@/components/demo/DemoRoleButton';
 type NavItem = { href: string; icon: string; label: string };
 
 const NAV: NavItem[] = [
+  { href: '/admin/incidents', icon: 'error', label: 'Incidents' },
   { href: '/admin', icon: 'dashboard', label: 'Vue d’ensemble' },
   { href: '/admin/candidats', icon: 'person', label: 'Candidats' },
   { href: '/admin/recruteurs', icon: 'domain', label: 'Recruteurs' },

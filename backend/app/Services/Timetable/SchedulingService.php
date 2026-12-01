@@ -121,6 +121,9 @@ class SchedulingService
             if (! $availability['available']) {
                 abort(response()->json(['message' => 'Ce créneau présente un conflit.', ...$availability], 422));
             }
+            if ($session && DB::table('training_attendance')->where('session_id', $session->id)->exists()) {
+                abort_if($session->date !== $data['date'] || $session->group_id !== (int) $data['group_id'], 422, 'Une feuille d’appel existe : le jour et le groupe de ce cours ne peuvent plus être modifiés.');
+            }
             $before = $session?->toArray();
             unset($data['version']);
             if ($session) {
@@ -143,6 +146,7 @@ class SchedulingService
             $this->authorize($actor, $center, true);
             $session = TrainingSession::where('center_id', $center->id)->findOrFail($id);
             abort_if($session->version !== $version, 409, 'Ce cours a été modifié. Actualisez le planning avant de le supprimer.');
+            abort_if(DB::table('training_attendance')->where('session_id', $session->id)->exists(), 422, 'Ce cours possède une feuille d’appel et doit être conservé.');
             $this->audit($actor, $center, $session, 'delete', $session->toArray(), null);
             $session->delete();
         }, 5);

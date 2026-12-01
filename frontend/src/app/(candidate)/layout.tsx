@@ -11,6 +11,7 @@ import { REQUIRED_SECTION_TO_STEP } from "@/lib/candidateProfile";
 import { useLanguage } from "@/context/LanguageContext";
 import { useUnreadNotifications } from "@/lib/useUnreadNotifications";
 import { candidateNotificationsContentFor } from "@/lib/candidateNotificationsContent";
+import { LoadingState } from "@/components/amud/ui";
 import { HeaderPreferences } from "@/components/shared/HeaderPreferences";
 
 export default function CandidateLayout({
@@ -50,6 +51,12 @@ export default function CandidateLayout({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, profileLoading, profile, pathname]);
+
+  const supportPath = pathname === "/reclamation" || pathname === "/faq";
+  const needsOnboarding = !!profile?.completeness.missing_required.length;
+  if (!supportPath && (isLoading || profileLoading || needsOnboarding)) {
+    return <main className="min-h-screen bg-surface p-6"><LoadingState label={t("loading")} /></main>;
+  }
 
   return (
     <div className="min-h-screen bg-surface lg:flex">

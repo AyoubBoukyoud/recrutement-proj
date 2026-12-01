@@ -85,8 +85,9 @@ export async function proxy(request: NextRequest) {
   const prototypeAccess = pathname.startsWith('/amud') ? await hasPrototypeAccess(request) : false;
   const isCentrePortal = pathname === '/amud/centre' || pathname.startsWith('/amud/centre/');
   // API-backed centre pages: Laravel authorizes every call, the cookie only routes.
-  const centreAccess = (role === 'centre' || role === 'admin') && isCentrePortal;
-  if (isCentrePortal && !prototypeAccess && !centreAccess) {
+  const isPersonalPortal = /^\/amud\/(teacher|student)(\/|$)/.test(pathname);
+  const centreAccess = (role === 'centre' || role === 'admin') && (isCentrePortal || isPersonalPortal);
+  if ((isCentrePortal || isPersonalPortal) && !prototypeAccess && !centreAccess) {
     return redirectTo(request, '/auth-phone?intent=training_center');
   }
   const upcoming = isCentrePortal && !prototypeAccess ? upcomingCentrePage(pathname) : undefined;

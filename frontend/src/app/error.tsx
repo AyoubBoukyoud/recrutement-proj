@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { reportClientError } from '@/lib/reportClientError';
 
 export default function Error({
   error,
@@ -12,6 +13,7 @@ export default function Error({
   useEffect(() => {
     // eslint-disable-next-line no-console -- seul filet de sécurité côté client pour ces erreurs non gérées.
     console.error(error);
+    reportClientError(error, 'web-boundary');
   }, [error]);
 
   return (

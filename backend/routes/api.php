@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CandidateAccountController;
 use App\Http\Controllers\Api\CandidateApplicationController;
 use App\Http\Controllers\Api\CandidateFavoriteController;
+use App\Http\Controllers\Api\CandidateInterviewController;
 use App\Http\Controllers\Api\CandidateLanguageController;
 use App\Http\Controllers\Api\CandidateLanguageTestController;
 use App\Http\Controllers\Api\CandidateNotificationController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Api\CandidateReferralController;
 use App\Http\Controllers\Api\CandidateSkillController;
 use App\Http\Controllers\Api\CandidateTaskController;
 use App\Http\Controllers\Api\CandidateVisibilityController;
+use App\Http\Controllers\Api\ClientIncidentController;
 use App\Http\Controllers\Api\ComplaintController;
 use App\Http\Controllers\Api\ContactMessageController;
 use App\Http\Controllers\Api\DeviceSessionController;
@@ -46,6 +48,7 @@ use App\Http\Controllers\Api\RecruitmentCenterController;
 use App\Http\Controllers\Api\ReferralAgentController;
 use App\Http\Controllers\Api\TimetableController;
 use App\Http\Controllers\Api\TrainingFinanceController;
+use App\Http\Controllers\Api\TrainingOperationsController;
 use App\Http\Controllers\Api\TrainingStudentController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -71,10 +74,14 @@ Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])-
 
 // The public "contact us" form at the bottom of the homepage — a visitor
 // with no account yet, so this stays outside the auth:sanctum group below.
+Route::post('/client-incidents', [ClientIncidentController::class, 'store'])->middleware('throttle:10,1');
+
 Route::post('/contact', [ContactMessageController::class, 'store'])->middleware('throttle:contact-create');
 
 // Likewise the quote form on the public company page (`/notre-entreprise`).
 Route::post('/quote-requests', [QuoteRequestController::class, 'store'])->middleware('throttle:quote-create');
+
+Route::get('/training-centers/{center}/public', [TrainingOperationsController::class, 'publicSite'])->middleware('throttle:api');
 
 // `throttle:api` is a generous per-user catch-all (AppServiceProvider) so
 // every authenticated route has *some* bound, even the ones with no
@@ -99,6 +106,22 @@ Route::middleware(['auth:sanctum', 'throttle:api', 'account.active', 'phone.veri
     });
     // Students, memberships and finance share the timetable's centre scope and ids.
     Route::prefix('timetable/centers/{center}')->group(function () {
+        Route::controller(TrainingOperationsController::class)->group(function () {
+            Route::get('/settings', 'settings');
+            Route::put('/settings', 'saveSettings');
+            Route::get('/leads', 'leads');
+            Route::post('/leads', 'saveLead');
+            Route::put('/leads/{id}', 'saveLead')->whereNumber('id');
+            Route::get('/sessions/{session}/attendance', 'attendance')->whereNumber('session');
+            Route::put('/sessions/{session}/attendance', 'saveAttendance')->whereNumber('session');
+            Route::get('/teacher-payments', 'teacherPayments');
+            Route::post('/teacher-payments', 'saveTeacherPayment');
+            Route::delete('/teacher-payments/{id}', 'cancelTeacherPayment')->whereNumber('id');
+            Route::get('/statistics', 'statistics');
+            Route::get('/members', 'members');
+            Route::put('/members/identity', 'linkMember');
+            Route::get('/me', 'selfService');
+        });
         Route::controller(TrainingStudentController::class)->group(function () {
             Route::get('/students', 'index');
             Route::post('/students', 'store');
@@ -158,6 +181,7 @@ Route::middleware(['auth:sanctum', 'throttle:api', 'account.active', 'phone.veri
     Route::get('/offers', [JobOfferController::class, 'index']);
     Route::get('/offers/{offer}', [JobOfferController::class, 'show']);
     Route::post('/offers/{offer}/apply', [CandidateApplicationController::class, 'apply']);
+    Route::get('/candidate/interviews', [CandidateInterviewController::class, 'index']);
     Route::get('/candidate/applications', [CandidateApplicationController::class, 'index']);
     Route::delete('/candidate/applications/{application}', [CandidateApplicationController::class, 'withdraw']);
     Route::get('/candidate/favorites', [CandidateFavoriteController::class, 'index']);
@@ -242,6 +266,7 @@ Route::middleware(['auth:sanctum', 'throttle:api', 'account.active', 'phone.veri
     });
 
     Route::middleware('role:Administrator')->group(function () {
+        Route::get('/admin/client-incidents', [ClientIncidentController::class, 'index']);
         Route::get('/admin/ping', fn () => response()->json(['message' => 'pong', 'role' => 'Administrator']));
         Route::get('/admin/metrics', [AdminMetricsController::class, 'index']);
         Route::get('/admin/offers', [AdminMarketplaceController::class, 'offers']);

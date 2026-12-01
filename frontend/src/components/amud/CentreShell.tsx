@@ -34,6 +34,7 @@ type CentreNavItem = {
  * d'un espace à l'autre ne change ni la structure ni les gestes.
  */
 const NAV: CentreNavItem[] = [
+  { href: '/amud/centre/mon-espace', icon: 'person', label: 'Mon espace', group: 'Centre' },
   { href: '/amud/centre/dashboard', icon: 'dashboard', label: 'Tableau de bord', group: '', inBottomNav: true, bottomLabel: 'Accueil' },
   { href: '/amud/centre/etudiants', icon: 'group', label: 'Étudiants', group: 'Pédagogie', inBottomNav: true },
   { href: '/amud/centre/groupes', icon: 'diversity_3', label: 'Groupes', group: 'Pédagogie' },

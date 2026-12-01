@@ -193,7 +193,8 @@ class TimetableController extends Controller
             if ($data['role'] ?? null) {
                 // Membership never silently grants a platform role.
                 abort_unless(User::findOrFail($data['user_id'])->hasRole('Training Center'), 422, 'Ce compte doit d’abord avoir le rôle Training Center.');
-                DB::table('training_center_members')->updateOrInsert(['center_id' => $center->id, 'user_id' => $data['user_id']], ['role' => $data['role'], 'updated_at' => now(), 'created_at' => now()]);
+                $member = DB::table('training_center_members')->where('center_id', $center->id)->where('user_id', $data['user_id'])->first();
+                DB::table('training_center_members')->updateOrInsert(['center_id' => $center->id, 'user_id' => $data['user_id']], ['role' => $data['role'], 'teacher_id' => $data['role'] === 'TEACHER' ? $member?->teacher_id : null, 'student_id' => $data['role'] === 'STUDENT' ? $member?->student_id : null, 'updated_at' => now(), 'created_at' => $member?->created_at ?? now()]);
             } else {
                 DB::table('training_center_members')->where('center_id', $center->id)->where('user_id', $data['user_id'])->delete();
             }
