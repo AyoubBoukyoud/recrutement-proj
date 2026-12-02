@@ -30,11 +30,11 @@ class ActivityFeed
 
         $events = collect([
             self::event($profile->user->created_at, 'registration', 'Compte créé'),
-            self::event($profile->submitted_at, 'profile_submitted', 'Profil soumis pour vérification'),
+            self::event($profile->submitted_at, 'profile_submitted', 'Profil soumis'),
             self::event(
                 $profile->verified_at,
                 'profile_verified',
-                'Profil vérifié par '.self::personName($profile->verifiedBy),
+                $profile->verifiedBy ? 'Profil vérifié par '.self::personName($profile->verifiedBy) : 'Profil vérifié automatiquement',
             ),
         ]);
 

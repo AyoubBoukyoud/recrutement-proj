@@ -219,7 +219,33 @@ class CandidateDossierTest extends TestCase
             ->assertSuccessful()
             ->assertJsonPath('completeness.can_submit', true);
 
-        $this->assertNotNull($user->candidateProfile->fresh()->submitted_at);
+        $profile = $user->candidateProfile->fresh();
+        $this->assertNotNull($profile->submitted_at);
+        // Verified on submission, with no administrator involved.
+        $this->assertNotNull($profile->verified_at);
+        $this->assertNull($profile->verified_by_id);
+    }
+
+    public function test_an_uploaded_document_is_accepted_without_an_administrator(): void
+    {
+        Storage::fake('local');
+        Bus::fake([ProcessDocumentOcr::class]);
+        $user = $this->candidate();
+
+        $upload = $this->postJson('/api/candidate/documents', [
+            'type' => 'identity',
+            'file' => UploadedFile::fake()->image('cin.jpg'),
+        ])->assertCreated()->assertJsonPath('approval_status', 'approved');
+
+        // A replacement file clears an administrator's earlier rejection.
+        $document = $user->candidateProfile->documents()->findOrFail($upload->json('id'));
+        $document->update(['approval_status' => 'rejected', 'rejection_reason' => 'Blurry.', 'reviewed_at' => now()]);
+
+        $this->postJson("/api/candidate/documents/{$document->id}/rescan", [
+            'file' => UploadedFile::fake()->image('cin-2.jpg'),
+        ])->assertSuccessful()
+            ->assertJsonPath('approval_status', 'approved')
+            ->assertJsonPath('rejection_reason', null);
     }
 
     // --- Preview ----------------------------------------------------------

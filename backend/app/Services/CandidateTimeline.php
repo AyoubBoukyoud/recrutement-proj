@@ -57,7 +57,7 @@ class CandidateTimeline
             ],
             [
                 'key' => 'verified',
-                'label' => 'Dossier vérifié par un administrateur',
+                'label' => 'Dossier vérifié',
                 'completed_at' => $profile->verified_at?->toJSON(),
             ],
         ];

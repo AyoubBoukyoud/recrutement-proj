@@ -702,7 +702,8 @@ class AdminOperationsTest extends TestCase
             ->assertJsonPath('candidates.submitted', 1)
             ->assertJsonPath('candidates.drafts', 1)
             ->assertJsonPath('candidates.discoverable', 1)
-            ->assertJsonPath('documents.awaiting_approval', 1)
+            // Uploads are accepted automatically; nothing waits in line.
+            ->assertJsonPath('documents.awaiting_approval', 0)
             ->assertJsonPath('internship.assigned_today', 1)
             ->assertJsonPath('internship.completed_today', 1)
             ->assertJsonPath('internship.active_candidates_today', 1);

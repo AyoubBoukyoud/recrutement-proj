@@ -191,8 +191,10 @@ class LanguageTestAccuracyTest extends TestCase
         return $admin;
     }
 
-    public function test_a_b2_result_waits_for_an_administrator_and_shows_nothing_meanwhile(): void
+    public function test_a_b2_result_held_for_review_waits_for_an_administrator_and_shows_nothing_meanwhile(): void
     {
+        // Review is off by default; this is the optional hold when switched on.
+        config()->set('language_test.review_levels', ['B2', 'C1', 'C2']);
         [$test, $profile] = $this->spokenExam('B2', [70, 70]);
         $this->assertSame('awaiting_review', $test->status);
         $this->assertSame('B2', $test->ai_cefr);
@@ -223,6 +225,7 @@ class LanguageTestAccuracyTest extends TestCase
 
     public function test_an_administrator_can_publish_a_different_level_for_a_reviewed_exam(): void
     {
+        config()->set('language_test.review_levels', ['B2', 'C1', 'C2']);
         [$test, $profile] = $this->spokenExam('C1', [70, 70], writing: 50);
         $this->assertSame('awaiting_review', $test->status);
         $this->assertNull($test->ai_cefr); // Writing 50: the AI did not see C1.
@@ -241,8 +244,19 @@ class LanguageTestAccuracyTest extends TestCase
         $this->assertSame('B1', $test->final_cefr);
     }
 
+    public function test_every_level_publishes_automatically_by_default(): void
+    {
+        [$test, $profile] = $this->spokenExam('B2', [70, 70]);
+        $this->assertSame('validated', $test->status);
+        $this->assertSame('B2', $test->final_cefr);
+        $this->assertNotNull($test->published_at);
+        $this->assertSame('B2', $profile->languages()->first()->tested_cefr);
+    }
+
     public function test_upgrade_sends_an_automatic_b2_result_back_to_review(): void
     {
+        // The reassessment follows the hold in force at the time (B2 and up).
+        config()->set('language_test.review_levels', ['B2', 'C1', 'C2']);
         [$test, $profile] = $this->spokenExam('B2', [70, 70]);
         $test->update(['status' => 'validated', 'final_cefr' => 'B2', 'published_at' => now()]);
         app(LanguageLevelReconciler::class)->applyValidatedTest($test->fresh('candidateProfile'));

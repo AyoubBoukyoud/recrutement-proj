@@ -39,8 +39,7 @@ class DocumentController extends Controller
         ]);
 
         // An ID photo has no CV-shaped fields to extract — OCR here would
-        // just burn a Gemini call on nothing usable. Admin approval (below)
-        // is the real verification step for this type.
+        // just burn a Gemini call on nothing usable.
         if ($data['type'] !== 'identity') {
             ProcessDocumentOcr::dispatch($document->id);
         }
@@ -126,9 +125,15 @@ class DocumentController extends Controller
 
         $previous = $document->file_path;
 
+        // A new file is a new document as far as acceptance goes: it is
+        // accepted like any upload, clearing an earlier rejection.
         $document->update([
             'file_path' => $request->file('file')->store('documents', 'local'),
             'ocr_status' => 'pending',
+            'approval_status' => 'approved',
+            'rejection_reason' => null,
+            'reviewed_by_id' => null,
+            'reviewed_at' => null,
         ]);
 
         if ($previous && $previous !== $document->file_path) {

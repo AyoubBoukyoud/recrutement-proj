@@ -24,7 +24,7 @@ class CandidateProfileController extends Controller
         return response()->json($this->payload($profile));
     }
 
-    private const NAME_PATTERN = "/^[\\pL\\pM]+(?:[ '’.-]+[\\pL\\pM]+)*\\.?$/u";
+    public const NAME_PATTERN = "/^[\\pL\\pM]+(?:[ '’.-]+[\\pL\\pM]+)*\\.?$/u";
 
     public function update(Request $request): JsonResponse
     {
@@ -171,7 +171,14 @@ class CandidateProfileController extends Controller
 
         // Re-submitting after an edit is normal and re-stamps the date rather
         // than being rejected as "already submitted".
-        $profile->update(['submitted_at' => now()]);
+        //
+        // The "verified" badge comes with it: a dossier that passes the
+        // checklist is verified automatically (no `verified_by_id`), with no
+        // administrator in the loop. An administrator can still remove it.
+        $profile->update([
+            'submitted_at' => now(),
+            'verified_at' => $profile->verified_at ?? now(),
+        ]);
 
         // The milestone a referral commission is earned on — idempotent, so a
         // re-submission does not re-earn it.

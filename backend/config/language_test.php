@@ -27,12 +27,15 @@ return [
 
     /*
      * Exams whose result an administrator must approve before it is published.
-     * Measured against MERLIN rated learner texts (docs/LANGUAGE_TEST_SCORING.md),
-     * the AI writing grader passed only 1 of 5 genuine B2 and 1 of 5 genuine C1
-     * texts, and could not separate B1 from B2 writing. C2 was never measured
-     * and is harder still. A1–B1 results are published automatically.
+     * Empty since 2026-12-02: every result is published automatically, and an
+     * administrator can still correct or annul one afterwards.
+     *
+     * Know the trade-off: measured against MERLIN rated learner texts
+     * (docs/LANGUAGE_TEST_SCORING.md), the AI writing grader passed only 1 of
+     * 5 genuine B2 and 1 of 5 genuine C1 texts, and could not separate B1 from
+     * B2 writing. List levels here (e.g. ['B2', 'C1', 'C2']) to hold them again.
      */
-    'review_levels' => ['B2', 'C1', 'C2'],
+    'review_levels' => [],
 
     /** Inconsistent AI gradings are retried; no uncertain mark is published. */
     'grading_disagreement' => 15,

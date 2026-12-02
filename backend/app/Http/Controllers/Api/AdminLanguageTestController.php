@@ -19,8 +19,9 @@ use Illuminate\Validation\Rule;
  * Review of the AMUD level exam: an administrator reads what the AI
  * concluded — every answer, every recording, the evidence the grader quoted,
  * the integrity log — and approves it, corrects the level or annuls the
- * sitting. A1–B1 results are published automatically and corrected only when
- * needed; B2 and above wait for approval (config language_test.review_levels).
+ * sitting. Results are published automatically and corrected only when
+ * needed; levels listed in config language_test.review_levels (none by
+ * default) wait for approval instead.
  */
 class AdminLanguageTestController extends Controller
 {

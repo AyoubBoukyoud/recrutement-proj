@@ -12,6 +12,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['type', 'file_path', 'ocr_status', 'approval_status', 'reviewed_by_id', 'reviewed_at', 'rejection_reason'])]
 class Document extends Model
 {
+    /**
+     * Accepted on upload: no administrator has to approve a document before
+     * it counts. An administrator can still reject one afterwards, with a
+     * reason the candidate is notified of. `reviewed_at` stays null on an
+     * automatic acceptance, so the history tells the two apart.
+     */
+    protected $attributes = ['approval_status' => 'approved'];
+
     /** Clients need to *open* a certificate, not just know its storage key. */
     protected $appends = ['url'];
 

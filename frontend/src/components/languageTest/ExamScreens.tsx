@@ -214,7 +214,7 @@ export function PhaseOneResult({
   }
   if (!p) return null;
 
-  // B2 and above: an administrator approves the result before it is shown.
+  // A level held for review (backend config language_test.review_levels, empty by default).
   if (state.status === 'awaiting_review') {
     return (
       <section className="grid gap-4">
