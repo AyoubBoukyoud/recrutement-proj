@@ -7,7 +7,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, type AuthFailure } from '@/context/AuthContext';
-import { useProfile } from '@/context/ProfileContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { AuthShell } from '@/components/AuthShell';
 import { Button } from '@/components/shared/Button';
@@ -31,7 +30,6 @@ const FAILURE_FROM_EXCHANGE: Partial<Record<AuthFailure, GoogleFailure>> = {
 export default function AuthGooglePage() {
   const router = useRouter();
   const { signInWithGoogleCode } = useAuth();
-  const { getIncompleteStep } = useProfile();
   const { t } = useLanguage();
   // Le code d'échange est à usage unique : le double montage du mode strict
   // ne doit pas le dépenser deux fois.
@@ -89,7 +87,7 @@ export default function AuthGooglePage() {
         router.replace(VERIFY_PHONE_PATH);
         return;
       }
-      const destination = result.deletionPending ? '/compte' : destinationForRole(result.role, getIncompleteStep());
+      const destination = result.deletionPending ? '/compte' : destinationForRole(result.role);
       if (intent === 'training_center' && result.role !== 'centre' && result.role !== 'admin') {
         setAccessDestination(destination);
         return;

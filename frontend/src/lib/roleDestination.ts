@@ -7,11 +7,17 @@
 // rôle.
 
 import type { UserRole } from './types';
+import { COMPLETE_PROFILE_PATH } from './profileCompletion';
 
-export function destinationForRole(role: UserRole, incompleteProfileStep: number | null): string {
+export function destinationForRole(role: UserRole): string {
   switch (role) {
     case 'candidate':
-      return incompleteProfileStep ? `/profile-creation?step=${incompleteProfileStep}` : '/dashboard';
+      // The "complete your profile" page reads the dossier from the server and
+      // moves on by itself: to the wizard step that is still required, to the
+      // dashboard at 100 %, or it shows what is left. (This used to read the
+      // step from this browser's storage, which sent a returning candidate on a
+      // new device to step 1 of a dossier they had already filled in.)
+      return COMPLETE_PROFILE_PATH;
     case 'employer':
       return '/recruiter';
     case 'admin':

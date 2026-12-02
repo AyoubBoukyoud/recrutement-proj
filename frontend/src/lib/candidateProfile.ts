@@ -145,6 +145,8 @@ export interface CandidateProfileData {
   presentation_video_path: string | null;
   /** URL signée de courte durée — jamais un lien public permanent. */
   video_url: string | null;
+  /** Photo de profil — URL signée de courte durée, null sans photo. */
+  photo_url?: string | null;
   submitted_at: string | null;
   verified_at: string | null;
   admin_notes: string | null;

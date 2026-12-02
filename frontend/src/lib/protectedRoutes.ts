@@ -15,6 +15,7 @@ export const CANDIDATE_PATHS = [
   '/faq',
   '/profil',
   '/profile-creation',
+  '/completer-profil',
   '/lecon-jour',
   '/taches',
   '/offres',

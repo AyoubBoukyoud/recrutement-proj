@@ -14,7 +14,6 @@ import { AuthShell } from '@/components/AuthShell';
 import { toInternationalPhone } from '@/lib/phoneNumber';
 import { DEFAULT_COUNTRY, countryByIso, detectCountry } from '@/lib/countries';
 import { CountryPicker } from '@/components/shared/CountryPicker';
-import { useProfile } from '@/context/ProfileContext';
 import { destinationForRole } from '@/lib/roleDestination';
 import { VERIFY_PHONE_PATH } from '@/lib/authSession';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
@@ -65,7 +64,6 @@ function urlWithMethod(method: Method): string {
 export default function AuthPhonePage() {
   const router = useRouter();
   const { requestOtp, user, token, isLoading } = useAuth();
-  const { getIncompleteStep } = useProfile();
   const { t } = useLanguage();
   const [intent, setIntent] = useState<Intent>('job_seeker');
   // Code ISO du pays : plusieurs pays partagent un même indicatif (+1, +44…).
@@ -94,7 +92,7 @@ export default function AuthPhonePage() {
   // session sur le même appareil. On renvoie vers l'espace du rôle.
   useEffect(() => {
     if (isLoading || !user || !token) return;
-    router.replace(user.phoneVerified === false ? VERIFY_PHONE_PATH : destinationForRole(user.role, getIncompleteStep()));
+    router.replace(user.phoneVerified === false ? VERIFY_PHONE_PATH : destinationForRole(user.role));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, user, token]);
 

@@ -3,6 +3,7 @@
 // Candidate dashboard: every personal value comes from the Laravel API.
 
 import { useEffect, useMemo, useState } from "react";
+import { CompletionRing } from "@/components/ProfileCompletion";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
@@ -219,15 +220,19 @@ export default function DashboardPage() {
                   {percent}%
                 </span>
               </div>
-              <div
-                className="relative mb-5 flex h-36 w-36 items-center justify-center rounded-full shadow-inner"
-                style={{
-                  background: `radial-gradient(closest-side, var(--surface-lowest) 82%, transparent 83% 100%), conic-gradient(var(--primary) ${percent}%, var(--surface-container) 0)`,
-                }}
-              >
-                <span className="text-3xl font-black text-primary">
-                  {percent}%
-                </span>
+              <div className="mb-5">
+                <CompletionRing
+                  percent={percent}
+                  size={144}
+                  stroke={12}
+                  label={content.profileProgress.title}
+                >
+                  <span
+                    className={`text-3xl font-black tabular-nums ${percent >= 100 ? "text-success" : "text-primary"}`}
+                  >
+                    {percent}%
+                  </span>
+                </CompletionRing>
               </div>
               <p className="px-2 text-xs font-medium leading-relaxed text-onSurface-variant">
                 {content.profileProgress.description}

@@ -3,7 +3,7 @@ export const ANALYTICS_CONSENT_EVENT = 'amud-analytics-consent-change';
 
 const PRIVATE_PATHS = [
   '/dashboard', '/matching-preferences', '/documents', '/video', '/test-langue',
-  '/reclamation', '/faq', '/profil', '/profile-creation', '/lecon-jour', '/taches',
+  '/reclamation', '/faq', '/profil', '/profile-creation', '/completer-profil', '/lecon-jour', '/taches',
   '/offres', '/quiz-metier', '/visibilite', '/salaire', '/parrainage',
   '/verification-identite', '/candidatures', '/favoris', '/notifications', '/compte',
   '/messages', '/recruiter', '/agent', '/admin', '/amud', '/auth-phone', '/auth-google',

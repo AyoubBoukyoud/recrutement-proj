@@ -15,6 +15,7 @@ import { useSettings } from "@/context/SettingsContext";
 import { accountApi } from "@/lib/candidateAccount";
 import { getProfilePreview } from "@/lib/candidateProfile";
 import { candidateCompteContentFor } from "@/lib/candidateCompteContent";
+import { ProfilePhotoSection } from "@/components/ProfilePhotoSection";
 
 export default function AccountPage() {
   const { token, logout, user, updateUser } = useAuth();
@@ -163,6 +164,8 @@ export default function AccountPage() {
         <h1 className="font-bold text-primary">{content.title}</h1>
       </header>
       <main className="mx-auto max-w-3xl space-y-6 p-6">
+        <ProfilePhotoSection />
+
         <section className="rounded-xl border border-outline-variant p-5">
           <h2 className="font-bold">{content.sessions.title}</h2>
           {sessions.isLoading && <p>{content.loading}</p>}

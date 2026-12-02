@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { otpFailureMessage } from "@/lib/authMessages";
-import { useProfile } from "@/context/ProfileContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { destinationForRole } from "@/lib/roleDestination";
 import { Button } from "@/components/shared/Button";
@@ -36,7 +35,6 @@ function OtpContent() {
     searchParams.get("intent") === "training_center" ? "training_center" : searchParams.get("intent") === "recruiter" ? "recruiter" : "job_seeker";
   const initialDebugCode = searchParams.get("debug_code");
   const { verifyOtp, requestOtp, resendAvailableIn } = useAuth();
-  const { getIncompleteStep } = useProfile();
   const { t } = useLanguage();
 
   const [digits, setDigits] = useState<string[]>(Array(6).fill(""));
@@ -128,7 +126,7 @@ function OtpContent() {
 
     const destination = result.deletionPending
       ? "/compte"
-      : destinationForRole(result.role, getIncompleteStep());
+      : destinationForRole(result.role);
 
     // Le numéro est vérifié et la session ouverte ; seul le rattachement
     // Google a échoué — on le dit plutôt que de le taire.

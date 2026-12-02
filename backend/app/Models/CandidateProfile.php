@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Appends(['video_url'])]
+#[Appends(['video_url', 'photo_url'])]
 // Administrators' private judgement of a dossier. This model is serialised
 // as-is for the candidate (`/candidate/profile`) and for recruiters
 // (RecruiterProfileView), so it is hidden by default and made visible
@@ -33,6 +33,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'terms_consent_at',
     'cndp_consent_at',
     'presentation_video_path',
+    'photo_path',
+    'photo_skipped_at',
+    'onboarding_completed_at',
     'submitted_at',
     'verified_at',
     'verified_by_id',
@@ -52,6 +55,8 @@ class CandidateProfile extends Model
             'submitted_at' => 'datetime',
             'verified_at' => 'datetime',
             'visibility_paused_at' => 'datetime', 'cndp_withdrawn_at' => 'datetime',
+            'photo_skipped_at' => 'datetime',
+            'onboarding_completed_at' => 'datetime',
         ];
     }
 
@@ -138,6 +143,14 @@ class CandidateProfile extends Model
     {
         return Attribute::get(
             fn (): ?string => FileAccess::dossierUrl($this->presentation_video_path, $this, auth()->user())
+        );
+    }
+
+    /** The profile photo, signed for whoever may see this dossier — see FileAccess. */
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::get(
+            fn (): ?string => FileAccess::dossierUrl($this->photo_path, $this, auth()->user())
         );
     }
 }

@@ -78,6 +78,42 @@ class ProfileCompleteness
         ];
     }
 
+    /**
+     * How far along every dossier is, for the admin dashboard: candidates per
+     * band and the average percentage. Computed with the same flags as above,
+     * in chunks, with only the columns the flags read.
+     *
+     * @return array{average: int, complete: int, advanced: int, started: int, total: int}
+     */
+    public static function distribution(): array
+    {
+        $bands = ['complete' => 0, 'advanced' => 0, 'started' => 0];
+        $sum = 0;
+        $total = 0;
+
+        CandidateProfile::query()
+            ->select(['id', 'first_name', 'last_name', 'date_of_birth', 'availability_status', 'terms_consent_at', 'cndp_consent_at', 'presentation_video_path'])
+            ->with([
+                'educations:id,candidate_profile_id',
+                'languages:id,candidate_profile_id,cefr_level',
+                'documents:id,candidate_profile_id,type,ocr_status',
+            ])
+            ->chunkById(500, function ($profiles) use (&$bands, &$sum, &$total) {
+                foreach ($profiles as $profile) {
+                    $percent = self::for($profile)['percent'];
+                    $sum += $percent;
+                    $total++;
+                    $bands[match (true) {
+                        $percent >= 100 => 'complete',
+                        $percent >= 50 => 'advanced',
+                        default => 'started',
+                    }]++;
+                }
+            });
+
+        return ['average' => $total ? (int) round($sum / $total) : 0, ...$bands, 'total' => $total];
+    }
+
     /** @return array<string, bool> */
     private static function flags(CandidateProfile $profile): array
     {

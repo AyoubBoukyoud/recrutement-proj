@@ -335,14 +335,15 @@ export function Modal({
   children,
 }: {
   open: boolean
-  onClose: () => void
+  /** Absent : la fenêtre ne se ferme pas (étape obligatoire) — ni croix, ni clic à côté. */
+  onClose?: () => void
   title: string
   children: ReactNode
 }) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center bg-on-surface/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex flex-col items-center bg-primary-dark/40 p-4 backdrop-blur-sm" onClick={onClose}>
       <div className="grow-[3]" aria-hidden="true" />
       <div
         role="dialog"
@@ -353,13 +354,15 @@ export function Modal({
       >
         <div className="mb-4 flex items-center justify-between gap-4">
           <h2 className="subtitle">{title}</h2>
-          <button
-            onClick={onClose}
-            aria-label="Fermer"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-element text-on-surface-variant hover:bg-surface-container"
-          >
-            ✕
-          </button>
+          {onClose && (
+            <button
+              onClick={onClose}
+              aria-label="Fermer"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-element text-on-surface-variant hover:bg-surface-container"
+            >
+              ✕
+            </button>
+          )}
         </div>
         {children}
       </div>

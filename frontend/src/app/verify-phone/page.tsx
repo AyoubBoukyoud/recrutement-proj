@@ -8,7 +8,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { useProfile } from '@/context/ProfileContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { AuthShell } from '@/components/AuthShell';
 import { AuthBrandBanner } from '@/components/AuthBrandPanel';
@@ -54,7 +53,6 @@ function failureKey(error: unknown): TranslationKey {
 export default function VerifyPhonePage() {
   const router = useRouter();
   const { user, token, isLoading, impersonator, updateUser, adoptSession, logout } = useAuth();
-  const { getIncompleteStep } = useProfile();
   const { t } = useLanguage();
 
   const [stage, setStage] = useState<'phone' | 'code'>('phone');
@@ -86,7 +84,7 @@ export default function VerifyPhonePage() {
       return;
     }
     if (user.phoneVerified !== false || impersonator) {
-      router.replace(destinationForRole(user.role, getIncompleteStep()));
+      router.replace(destinationForRole(user.role));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, user, token, impersonator]);
@@ -162,13 +160,13 @@ export default function VerifyPhonePage() {
       if (result.account_switched) {
         const session = adoptSession(result);
         if (session.ok) {
-          setMergedDestination(destinationForRole(session.role, getIncompleteStep()));
+          setMergedDestination(destinationForRole(session.role));
         }
         return;
       }
 
       updateUser({ phone: result.user.phone, phoneVerified: true });
-      if (user) router.replace(destinationForRole(user.role, getIncompleteStep()));
+      if (user) router.replace(destinationForRole(user.role));
     } catch (failure) {
       setError(t(failureKey(failure)));
       setCode('');

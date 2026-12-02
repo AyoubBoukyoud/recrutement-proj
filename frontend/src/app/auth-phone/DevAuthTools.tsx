@@ -125,7 +125,7 @@ export function DevAuthTools() {
         setError(otpFailureMessage(result, t));
         return;
       }
-      router.push(destinationForRole(result.role, null));
+      router.push(destinationForRole(result.role));
     } catch {
       setError(otpFailureMessage({ ok: false, reason: 'unknown' }, t));
     } finally {

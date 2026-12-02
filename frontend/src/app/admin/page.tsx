@@ -9,6 +9,7 @@ import { BarChartAmud } from '@/components/amud/analytics/BarChartAmud';
 import { DonutChartAmud } from '@/components/amud/analytics/DonutChartAmud';
 import { FunnelChartAmud } from '@/components/amud/analytics/FunnelChartAmud';
 import { LineChartAmud } from '@/components/amud/analytics/LineChartAmud';
+import { CompletionDistributionCard, type CompletionDistribution } from '@/components/amud/ProfileCompletion';
 
 /*
  * L'écran d'atterrissage de l'administrateur, qui n'en avait aucun : après
@@ -24,6 +25,7 @@ type Metrics = {
     submitted: number;
     verified: number;
     new_this_week: number;
+    completion?: CompletionDistribution;
   };
   recruiters: { total: number; pending_verification: number };
   documents: { awaiting_approval: number; unreadable: number };
@@ -122,6 +124,8 @@ export default function AdminOverview() {
               href="/admin/candidatures"
             />
           </section>
+
+          {q.data.candidates.completion && <CompletionDistributionCard distribution={q.data.candidates.completion} />}
 
           <section className="grid gap-4 lg:grid-cols-2" aria-label="Indicateurs graphiques">
             <AnalyticsCard title="Évolution des inscriptions" subtitle="Nouveaux éléments enregistrés sur les 30 derniers jours">

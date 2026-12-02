@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { api } from '@/lib/opsApi';
 import { initials } from '@/lib/initials';
+import { CompletionPanel, type AdminCompleteness } from '@/components/amud/ProfileCompletion';
 import { ConfirmDialog, Modal, Tabs } from '@/components/amud/ui';
 import { useToast } from '@/components/amud/Toast';
 
@@ -52,8 +53,8 @@ type CandidateDetail = {
   educations: Education[];
   languages: Language[];
   skills: Skill[];
-  completeness: { percent: number };
-  checklist: { profile_completed: boolean; cv_uploaded: boolean; certificates_uploaded: boolean; video_recorded: boolean };
+  completeness: AdminCompleteness;
+  photo_url: string | null;
   engagement: { assigned: number; completed: number; completion_rate: number | null; streak_days: number };
 };
 
@@ -225,8 +226,18 @@ export default function AdminCandidatDetailPage() {
         <div className="absolute bottom-0 left-0 top-0 w-2 bg-amud-primary" />
         <div className="flex flex-col items-start justify-between gap-lg md:flex-row md:items-center">
           <div className="flex items-center gap-lg">
-            <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-amud-surface bg-amud-primary-container text-title-lg font-bold text-white shadow-sm">
-              {initials(name)}
+            <div className="relative shrink-0">
+              {c.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private URL
+                <img src={c.photo_url} alt={`Photo de ${name}`} className="h-24 w-24 rounded-full border-4 border-amud-surface object-cover shadow-sm" />
+              ) : (
+                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-amud-surface bg-amud-primary-container text-title-lg font-bold text-white shadow-sm">
+                  {initials(name)}
+                </div>
+              )}
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-amud-surface bg-amud-inverse-surface px-2 py-0.5 text-label-sm tabular-nums text-amud-inverse-on-surface">
+                {c.completeness.percent}%
+              </span>
             </div>
             <div>
               <div className="mb-1 flex flex-wrap items-center gap-sm">
@@ -371,24 +382,7 @@ export default function AdminCandidatDetailPage() {
             </div>
           </div>
           <div className="flex flex-col gap-lg">
-            <div className="rounded-xl border border-amud-outline-variant/30 bg-amud-surface-container-lowest p-lg">
-              <h3 className="mb-md text-title-lg text-amud-on-surface">Checklist</h3>
-              <ul className="flex flex-col gap-sm text-body-md">
-                {[
-                  ['Profil complété', c.checklist.profile_completed],
-                  ['CV téléversé', c.checklist.cv_uploaded],
-                  ['Certificats téléversés', c.checklist.certificates_uploaded],
-                  ['Vidéo enregistrée', c.checklist.video_recorded],
-                ].map(([label, done]) => (
-                  <li key={label as string} className="flex items-center gap-sm">
-                    <span className={`material-symbols-outlined text-[18px] ${done ? 'text-amud-primary' : 'text-amud-outline'}`}>
-                      {done ? 'check_circle' : 'radio_button_unchecked'}
-                    </span>
-                    <span className={done ? 'text-amud-on-surface' : 'text-amud-on-surface-variant'}>{label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <CompletionPanel completeness={c.completeness} />
             {c.admin_notes ? (
               <div className="rounded-xl border border-amud-outline-variant/30 bg-amud-surface-container-lowest p-lg">
                 <h3 className="mb-md text-title-lg text-amud-on-surface">Notes internes</h3>

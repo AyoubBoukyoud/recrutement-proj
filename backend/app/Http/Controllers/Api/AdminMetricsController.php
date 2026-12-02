@@ -13,6 +13,7 @@ use App\Models\RecruiterShortlist;
 use App\Models\ReferralRegistration;
 use App\Models\TaskAssignment;
 use App\Models\User;
+use App\Services\ProfileCompleteness;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -72,6 +73,8 @@ class AdminMetricsController extends Controller
             'active' => CandidateProfile::whereHas('user', fn ($q) => $q->where('status', 'active'))->count(),
             'profiles_complete' => $complete,
             'profiles_incomplete' => $total - $complete,
+            // Every section counted, optional ones included (0–100 %).
+            'completion' => ProfileCompleteness::distribution(),
             // Both keyed off the same recruiter shortlist pipeline everyone
             // else in this admin surface uses — see App\Services\ActivityFeed
             // and the plan this feature was built from for why: there is no

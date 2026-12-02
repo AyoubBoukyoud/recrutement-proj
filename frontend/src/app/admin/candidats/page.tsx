@@ -12,6 +12,7 @@ import { FormGrid, PhoneField, TextField } from '@/components/amud/form';
 import { useToast } from '@/components/amud/Toast';
 import { Pagination } from '@/components/Pagination';
 import { initials } from '@/lib/initials';
+import { CompletionMeter } from '@/components/amud/ProfileCompletion';
 
 /*
  * Liste des candidats — porte le style de la maquette `/amud/admin/candidats`
@@ -35,6 +36,8 @@ type CandidateRow = {
   submitted_at: string | null;
   verified_at: string | null;
   completion_percent: number;
+  missing_required: string[];
+  photo_url: string | null;
   documents_awaiting_approval: number;
   top_skills: string[];
   shortlists_count: number;
@@ -89,6 +92,7 @@ function AdminCandidatsPageInner() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState(() => searchParams.get('status') ?? '');
   const [accountStatus, setAccountStatus] = useState('');
+  const [profileComplete, setProfileComplete] = useState(() => searchParams.get('profile_complete') ?? '');
   const [page, setPage] = useState(1);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
@@ -101,7 +105,7 @@ function AdminCandidatsPageInner() {
   });
 
   const candidates = useQuery({
-    queryKey: ['admin-candidates', search, status, accountStatus, page],
+    queryKey: ['admin-candidates', search, status, accountStatus, profileComplete, page],
     queryFn: () =>
       api
         .get('/admin/candidates', {
@@ -109,6 +113,7 @@ function AdminCandidatsPageInner() {
             q: search || undefined,
             status: status || undefined,
             account_status: accountStatus || undefined,
+            profile_complete: profileComplete || undefined,
             page,
           },
         })
@@ -236,6 +241,19 @@ function AdminCandidatsPageInner() {
             <option value="inactive">Inactif</option>
             <option value="blocked">Bloqué</option>
           </select>
+          <select
+            value={profileComplete}
+            onChange={(e) => {
+              setProfileComplete(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Étapes obligatoires du profil"
+            className="rounded-lg border border-amud-outline-variant bg-amud-surface px-4 py-2 text-label-md text-amud-on-surface focus:outline-none focus:ring-2 focus:ring-amud-primary"
+          >
+            <option value="">Profil : tous</option>
+            <option value="1">Étapes obligatoires faites</option>
+            <option value="0">Étapes obligatoires manquantes</option>
+          </select>
           <button type="submit" className="rounded-lg border border-amud-outline-variant px-4 py-2 text-label-md font-medium text-amud-on-surface hover:bg-amud-surface-container-low">
             Filtrer
           </button>
@@ -280,9 +298,14 @@ function AdminCandidatsPageInner() {
                 <tr key={c.id} className="transition-colors hover:bg-amud-surface-container-lowest/50">
                   <td className="px-6 py-4">
                     <Link href={`/admin/candidats/${c.id}`} className="group flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amud-primary-container text-sm font-bold text-white">
-                        {initials(name)}
-                      </div>
+                      {c.photo_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private URL
+                        <img src={c.photo_url} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amud-primary-container text-sm font-bold text-white">
+                          {initials(name)}
+                        </div>
+                      )}
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-amud-on-surface transition-colors group-hover:text-amud-primary">{name}</p>
                         <p className="truncate text-label-sm text-amud-on-surface-variant">{contact || '—'}</p>
@@ -290,8 +313,13 @@ function AdminCandidatsPageInner() {
                     </Link>
                   </td>
                   <td className="hidden px-6 py-4 text-body-md text-amud-on-surface-variant md:table-cell">{c.city ?? '—'}</td>
-                  <td className="hidden px-6 py-4 text-center sm:table-cell">
-                    <span className="font-semibold text-amud-on-surface">{c.completion_percent}%</span>
+                  <td className="hidden px-6 py-4 sm:table-cell">
+                    <CompletionMeter percent={c.completion_percent} className="justify-center" />
+                    {c.missing_required.length > 0 ? (
+                      <p className="mt-1 text-center text-label-sm font-normal text-amud-on-surface-variant">
+                        {c.missing_required.length} obligatoire{c.missing_required.length > 1 ? 's' : ''} manquante{c.missing_required.length > 1 ? 's' : ''}
+                      </p>
+                    ) : null}
                   </td>
                   <td className="px-6 py-4">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${ACCOUNT_STATUS_CLASS[c.account_status]}`}>

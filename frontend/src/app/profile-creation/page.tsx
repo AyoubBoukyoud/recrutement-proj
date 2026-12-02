@@ -21,6 +21,7 @@ import { ApiError } from '@/lib/api';
 import { LEGAL_PATHS } from '@/content/legal';
 import { candidateProfileRepository } from '@/data/candidateProfile';
 import { useCandidateProfile, useInvalidateCandidateProfile } from '@/lib/useCandidateProfile';
+import { COMPLETE_PROFILE_PATH } from '@/lib/profileCompletion';
 import {
   AVAILABILITY_LABELS,
   EDUCATION_LEVEL_LABELS,
@@ -316,7 +317,8 @@ function ProfileCreationContent() {
       if (step < 6) {
         goToStep(step + 1);
       } else {
-        router.replace('/dashboard');
+        // What is still missing (CV, diplomas, video) — or the dashboard if nothing.
+        router.replace(COMPLETE_PROFILE_PATH);
       }
     } catch (cause) {
       setError(messageOf(cause, "L'enregistrement a échoué. Réessayez."));

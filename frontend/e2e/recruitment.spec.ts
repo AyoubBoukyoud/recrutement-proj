@@ -65,3 +65,62 @@ test('an incomplete candidate cannot act on a marketplace page before onboarding
   await expect(page).toHaveURL(/profile-creation\?step=1/);
   await expect(page.getByRole('button', { name: /^Postuler$/ })).toHaveCount(0);
 });
+
+test('a new candidate completes the account modal, which cannot be dismissed', async ({ page }) => {
+  const token = await signIn(page, '+212600111005', 'candidate');
+  await page.goto('/dashboard');
+  const dialog = page.getByRole('dialog', { name: 'Complétez votre compte' });
+  await expect(dialog).toBeVisible();
+
+  // No close button, and neither Escape nor a click outside closes it.
+  await expect(dialog.getByRole('button', { name: 'Fermer' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeVisible();
+
+  // Name: validated, then saved, and the next step opens by itself.
+  await dialog.getByLabel('Prénom', { exact: true }).fill('A1');
+  await dialog.getByLabel('Nom', { exact: true }).fill('El Idrissi');
+  await dialog.getByRole('button', { name: 'Continuer' }).click();
+  await expect(dialog.getByText('Au moins 2 lettres, sans chiffres ni symboles.')).toBeVisible();
+  await dialog.getByLabel('Prénom', { exact: true }).fill('Amina');
+  await dialog.getByRole('button', { name: 'Continuer' }).click();
+
+  // Email: a phone sign-in has none.
+  const email = dialog.getByLabel('Adresse e-mail');
+  await expect(email).toBeVisible();
+  await email.fill('pas-un-email');
+  await dialog.getByRole('button', { name: 'Continuer' }).click();
+  await expect(dialog.getByText(/Saisissez une adresse e-mail valide/)).toBeVisible();
+  await email.fill('e2e-001@example.com');
+  await dialog.getByRole('button', { name: 'Continuer' }).click();
+  await expect(dialog.getByText('Cette adresse est déjà utilisée par un autre compte.')).toBeVisible();
+  await email.fill(`amina-${test.info().project.name}@example.com`);
+  await dialog.getByRole('button', { name: 'Continuer' }).click();
+
+  // Photo: optional.
+  await expect(dialog.getByRole('heading', { name: 'Ajoutez une photo de profil' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Plus tard' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // Kept by the server: not shown again.
+  await page.reload();
+  await expect(page).toHaveURL(/profile-creation/);
+  await expect(page.getByRole('dialog', { name: 'Complétez votre compte' })).toHaveCount(0);
+  const state = await (await page.request.get(`${api}/candidate/onboarding`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  expect(state.complete).toBe(true);
+  const profile = await (await page.request.get(`${api}/candidate/profile`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  expect([profile.first_name, profile.last_name]).toEqual(['Amina', 'El Idrissi']);
+});
+
+test('a candidate adds and removes a profile photo from their account', async ({ page }) => {
+  await signIn(page, '+212600111001', 'candidate');
+  await page.goto('/compte');
+  const section = page.getByTestId('profile-photo-section');
+  await expect(section.getByRole('button', { name: 'Ajouter une photo' })).toBeVisible();
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await section.getByTestId('account-photo-input').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: png });
+  await expect(section.getByRole('img', { name: 'Votre photo de profil' })).toBeVisible();
+  await section.getByRole('button', { name: 'Supprimer la photo' }).click();
+  await expect(section.getByRole('button', { name: 'Ajouter une photo' })).toBeVisible();
+});

@@ -176,6 +176,7 @@ export const config = {
     '/faq/:path*',
     '/profil/:path*',
     '/profile-creation/:path*',
+    '/completer-profil/:path*',
     '/lecon-jour/:path*',
     '/taches/:path*',
     '/offres/:path*',

@@ -12,6 +12,7 @@ import { SettingsProvider } from "@/context/SettingsContext";
 import { OfflineBanner } from "./OfflineBanner";
 import { ImpersonationBanner } from '@/components/ImpersonationBanner';
 import { PhoneVerificationGate } from '@/components/PhoneVerificationGate';
+import { CandidateOnboardingGate } from '@/components/CandidateOnboardingGate';
 import { SyncBadge } from "./SyncBadge";
 import { InstallPrompt } from "./InstallPrompt";
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
@@ -67,6 +68,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
                   <PhoneVerificationGate />
                   <DemoTools />
                   {children}
+                  {/* Rendered after the page so the modal is painted above it. */}
+                  <CandidateOnboardingGate />
                   <SyncBadge />
                   <InstallPrompt />
                 </ThemeProvider>

@@ -140,7 +140,18 @@ class AdminCandidateController extends Controller
             );
         }
 
-        $profiles->getCollection()->transform(fn (CandidateProfile $profile) => [
+        $profiles->getCollection()->transform(fn (CandidateProfile $profile) => self::row($profile, ProfileCompleteness::for($profile)));
+
+        return response()->json($profiles);
+    }
+
+    /**
+     * @param  array{percent: int, missing_required: array<int, string>}  $completeness
+     * @return array<string, mixed>
+     */
+    private static function row(CandidateProfile $profile, array $completeness): array
+    {
+        return [
             'id' => $profile->id,
             'phone' => $profile->user->phone,
             'email' => $profile->user->email,
@@ -152,7 +163,9 @@ class AdminCandidateController extends Controller
                 ?? $profile->referralRegistration?->referralAgent?->user?->phone,
             'submitted_at' => $profile->submitted_at?->toJSON(),
             'verified_at' => $profile->verified_at?->toJSON(),
-            'completion_percent' => ProfileCompleteness::for($profile)['percent'],
+            'completion_percent' => $completeness['percent'],
+            'missing_required' => $completeness['missing_required'],
+            'photo_url' => $profile->photo_url,
             'checklist' => ProfileCompleteness::adminChecklist($profile),
             'documents_awaiting_approval' => $profile->documents
                 ->where('approval_status', 'pending')->count(),
@@ -161,9 +174,7 @@ class AdminCandidateController extends Controller
             'shortlists_count' => $profile->shortlists_count,
             'interviews_count' => $profile->interviews_count,
             'placements_count' => $profile->placements_count,
-        ]);
-
-        return response()->json($profiles);
+        ];
     }
 
     /**

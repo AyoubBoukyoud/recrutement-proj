@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\CandidateInterviewController;
 use App\Http\Controllers\Api\CandidateLanguageController;
 use App\Http\Controllers\Api\CandidateLanguageTestController;
 use App\Http\Controllers\Api\CandidateNotificationController;
+use App\Http\Controllers\Api\CandidateOnboardingController;
 use App\Http\Controllers\Api\CandidateProfileController;
 use App\Http\Controllers\Api\CandidateReferralController;
 use App\Http\Controllers\Api\CandidateSkillController;
@@ -171,6 +172,13 @@ Route::middleware(['auth:sanctum', 'throttle:api', 'account.active', 'phone.veri
     Route::get('/candidate/profile/preview', [CandidateProfileController::class, 'preview']);
     Route::post('/candidate/profile/submit', [CandidateProfileController::class, 'submit']);
     Route::get('/candidate/profile/timeline', [CandidateProfileController::class, 'timeline']);
+    // The "complete your account" modal (name, email, optional photo) — see CandidateOnboarding.
+    Route::get('/candidate/onboarding', [CandidateOnboardingController::class, 'show']);
+    Route::put('/candidate/onboarding/name', [CandidateOnboardingController::class, 'name']);
+    Route::put('/candidate/onboarding/email', [CandidateOnboardingController::class, 'email']);
+    Route::post('/candidate/onboarding/photo/skip', [CandidateOnboardingController::class, 'skipPhoto']);
+    Route::post('/candidate/profile/photo', [CandidateOnboardingController::class, 'uploadPhoto'])->middleware('throttle:document-upload');
+    Route::delete('/candidate/profile/photo', [CandidateOnboardingController::class, 'deletePhoto']);
     Route::get('/candidate/visibility', [CandidateVisibilityController::class, 'show']);
     Route::post('/candidate/visibility/pause', [CandidateVisibilityController::class, 'pause']);
     Route::post('/candidate/visibility/resume', [CandidateVisibilityController::class, 'resume']);

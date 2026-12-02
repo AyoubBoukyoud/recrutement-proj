@@ -35,6 +35,7 @@ class PurgeDeletedCandidates extends Command
             $profile = $user->candidateProfile;
             $paths = collect([
                 $profile?->presentation_video_path,
+                $profile?->photo_path,
                 ...($profile?->documents->pluck('file_path')->all() ?? []),
                 ...($profile?->languageAssessments->pluck('audio_path')->all() ?? []),
                 ...$user->complaints->pluck('audio_path')->all(),

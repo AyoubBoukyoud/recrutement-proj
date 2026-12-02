@@ -33,6 +33,7 @@ import { DocumentViewer } from "@/components/shared/DocumentViewer";
 import { VideoPlayer } from "@/components/shared/VideoPlayer";
 import { Timeline } from "@/components/shared/Timeline";
 import { SkeletonLoader } from "@/components/shared/SkeletonLoader";
+import { AvatarCompletionRing, ProfileCompletionCard } from "@/components/ProfileCompletion";
 import type { TimelineStep } from "@/lib/types";
 
 // Métadonnées fixes des raccourcis "Outils & Certifications" — alignées
@@ -210,12 +211,11 @@ export default function ProfilPage() {
           <div className="space-y-6 lg:grid lg:grid-cols-5 lg:items-start lg:gap-8 lg:space-y-0">
             <div className="space-y-6 lg:col-span-2">
               <section className="flex flex-col items-center gap-3 text-center">
-                <div className="relative">
-                  <div className="flex h-32 w-32 items-center justify-center rounded-full border-4 border-surface-lowest bg-primary-light text-4xl font-bold text-primary shadow-lg">
-                    {avatarInitials || "?"}
-                  </div>
-                  <div className="absolute bottom-1 right-1 h-7 w-7 rounded-full border-4 border-surface-lowest bg-primary" />
-                </div>
+                <AvatarCompletionRing
+                  percent={profile?.completeness.percent ?? 0}
+                  photoUrl={profile?.photo_url}
+                  initials={avatarInitials}
+                />
                 <div className="space-y-1">
                   <h2 className="text-3xl font-extrabold tracking-tight text-primary">
                     {profile?.first_name || content.fallbackName}
@@ -303,6 +303,8 @@ export default function ProfilPage() {
                     : content.professionCard.edit}
                 </Button>
               </section>
+
+              {profile && <ProfileCompletionCard completeness={profile.completeness} />}
             </div>
 
             <div className="space-y-6 lg:col-span-3">

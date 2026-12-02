@@ -178,7 +178,7 @@ export default function AdminUtilisateursPage() {
         phone: data.user.phone,
         roles: data.user.roles,
       });
-      router.push(destinationForRole(role, null));
+      router.push(destinationForRole(role));
     },
     onError: (error) => notify(errorMessage(error, 'Action impossible.'), 'error'),
   });
